@@ -7,3 +7,5 @@ license: MIT
 * [Engineering](Engineering/) - playbooks and references
 * [AI](AI/) - concepts
 * [Life](Life/) - personal notes
+
+Related: [[Deploy to production]], [[RAG basics]], [[Japan trip]], [[Budget]]

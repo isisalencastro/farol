@@ -1,14 +1,17 @@
-// Farol: a rail of icons on the dark frame, and the "stone" (the rounded panel) holding the notes list, the note and
-// its knowledge card. Search palette on Ctrl/Cmd K. Same visual language as the author's RING (Engaste).
+// Farol: a rail of icons on the dark frame, and the "stone" (the rounded panel) holding the notes list and the main
+// view. Home is the map of the vault (the link graph); a note opens with its knowledge card and its own small map.
+// Back/forward like a browser (Alt+arrows, mouse side buttons). Search on Ctrl/Cmd K, new note on Ctrl/Cmd N.
+// Same visual language as the author's RING (Engaste).
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { open as pickFolder } from "@tauri-apps/plugin-dialog";
 import { api, trustLabel, type Hit, type Meta, type NoteItem, type VaultInfo } from "./api";
 import { Editor } from "./Editor";
-import { Graph } from "./Graph";
+import { Graph, neighborhood, type GraphData } from "./Graph";
 import { folder, freePath, title, tree, type TreeNode } from "./notes";
 
-type View = { kind: "note"; path: string } | { kind: "graph" } | { kind: "review" } | { kind: "home" };
+type View = { kind: "note"; path: string } | { kind: "review" } | { kind: "home" };
+const same = (a: View, b: View) => a.kind === b.kind && (a.kind !== "note" || (b.kind === "note" && a.path === b.path));
 
 function useTheme() {
   const [theme, setTheme] = useState(() => localStorage.getItem("farol:theme") ?? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
@@ -32,6 +35,10 @@ const paths: Record<string, ReactNode> = {
   sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></>,
   moon: <path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z" />,
   folder: <path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" />,
+  plug: <><path d="M9 3v4M15 3v4M6.5 7h11v3a5.5 5.5 0 0 1-11 0z" /><path d="M12 15.5V21" /></>,
+  back: <path d="M14.5 6 8.5 12l6 6" />,
+  forward: <path d="m9.5 6 6 6-6 6" />,
+  close: <path d="M6 6l12 12M18 6 6 18" />,
 };
 function Icon({ name, size = 20 }: { name: keyof typeof paths; size?: number }) {
   return (
@@ -64,20 +71,29 @@ function RailButton({ icon, label, on, onClick, badge }: { icon: keyof typeof pa
 export default function App() {
   const [theme, toggleTheme] = useTheme();
   const [vault, setVault] = useState<VaultInfo | null>(null);
-  const [notes, setNotes] = useState<NoteItem[]>([]);
-  const [view, setView] = useState<View>({ kind: "home" });
+  const [graph, setGraph] = useState<GraphData>({ nodes: [], edges: [] });
+  const notes = graph.nodes;
+  const [hist, setHist] = useState<{ stack: View[]; at: number }>({ stack: [{ kind: "home" }], at: 0 });
+  const view = hist.stack[hist.at];
+  const [selected, setSelected] = useState<string | null>(null);
+  const [recent, setRecent] = useState<string[]>([]);
+  const [agent, setAgent] = useState(false);
   const [status, setStatus] = useState("");
   const [palette, setPalette] = useState(false);
   const [error, setError] = useState("");
   const paths_ = useMemo(() => notes.map((n) => n.path), [notes]);
 
-  const refresh = useCallback(() => api.listNotes().then(setNotes).catch((e) => setError(String(e))), []);
+  const refresh = useCallback(() => api.graph().then(setGraph).catch((e) => setError(String(e))), []);
+  const go = useCallback((v: View) => setHist((h) => (same(h.stack[h.at], v) ? h : { stack: [...h.stack.slice(0, h.at + 1), v].slice(-100), at: Math.min(h.at + 1, 99) })), []);
+  const step = useCallback((d: number) => setHist((h) => ({ ...h, at: Math.min(Math.max(h.at + d, 0), h.stack.length - 1) })), []);
 
   const openVault = async (path: string) => {
     try {
       const v = await api.openVault(path);
       setVault(v);
-      setView({ kind: "home" });
+      setHist({ stack: [{ kind: "home" }], at: 0 });
+      setSelected(null);
+      setRecent(JSON.parse(localStorage.getItem(`farol:recent:${v.root}`) ?? "[]"));
       await refresh();
     } catch (e) {
       setError(String(e));
@@ -91,22 +107,28 @@ export default function App() {
   useEffect(() => {
     api.lastVault().then((p) => { if (p) openVault(p); });
     const un = listen<string>("index", (e) => setStatus(e.payload));
-    const key = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setPalette((p) => !p);
-      }
-    };
-    window.addEventListener("keydown", key);
+    const mouse = (e: MouseEvent) => { if (e.button === 3 || e.button === 4) { e.preventDefault(); step(e.button === 3 ? -1 : 1); } };
+    window.addEventListener("mouseup", mouse);
     return () => {
       un.then((f) => f());
-      window.removeEventListener("keydown", key);
+      window.removeEventListener("mouseup", mouse);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const openNote = useCallback((path: string) => setView({ kind: "note", path }), []);
+  const openNote = useCallback((path: string) => go({ kind: "note", path }), [go]);
   const current = view.kind === "note" ? view.path : "";
+
+  // The note being read becomes the selection on the map, and the first of the recent notes.
+  useEffect(() => {
+    if (!current || !vault) return;
+    setSelected(current);
+    setRecent((r) => {
+      const next = [current, ...r.filter((p) => p !== current)].slice(0, 6);
+      localStorage.setItem(`farol:recent:${vault.root}`, JSON.stringify(next));
+      return next;
+    });
+  }, [current, vault]);
 
   const create = async (name = "Untitled") => {
     const path = freePath(current ? folder(current) : "", name, paths_);
@@ -118,6 +140,17 @@ export default function App() {
       setError(String(e));
     }
   };
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && e.key.toLowerCase() === "k") { e.preventDefault(); setPalette((p) => !p); }
+      else if (mod && e.key.toLowerCase() === "n" && vault) { e.preventDefault(); create(); }
+      else if (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); step(e.key === "ArrowLeft" ? -1 : 1); }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  });
 
   if (!vault)
     return (
@@ -145,27 +178,46 @@ export default function App() {
     <div className="frame">
       <nav className="rail" aria-label="Farol">
         <span className="logo-tile" title="Farol"><Mark /></span>
-        <RailButton icon="home" label="Home" on={view.kind === "home"} onClick={() => setView({ kind: "home" })} />
+        <RailButton icon="graph" label="Map of notes" on={view.kind === "home"} onClick={() => go({ kind: "home" })} />
         <RailButton icon="search" label={`Search (${KEY})`} on={palette} onClick={() => setPalette(true)} />
-        <RailButton icon="graph" label="Graph" on={view.kind === "graph"} onClick={() => setView({ kind: "graph" })} />
-        <RailButton icon="review" label="Review" on={view.kind === "review"} onClick={() => setView({ kind: "review" })} badge={queue.length} />
-        <RailButton icon="plus" label="New note" onClick={() => create()} />
+        <RailButton icon="review" label="Review" on={view.kind === "review"} onClick={() => go({ kind: "review" })} badge={queue.length} />
+        <RailButton icon="plus" label={`New note (${isMac ? "⌘N" : "Ctrl N"})`} onClick={() => create()} />
         <span className="rail-gap" />
+        <RailButton icon="plug" label="Connect an agent" on={agent} onClick={() => setAgent(true)} />
         <RailButton icon={theme === "dark" ? "sun" : "moon"} label={theme === "dark" ? "Light theme" : "Dark theme"} onClick={toggleTheme} />
       </nav>
 
       <div className="stone">
         <aside className="notes-col">
           <header className="vault-head">
-            <button className="vault-name" onClick={chooseVault} title={`${vault.root} · click to switch`}>
-              {vaultName}
-            </button>
-            <span className="vault-sub">{notes.length} notes</span>
+            <div className="vault-row">
+              <button className="vault-name" onClick={chooseVault} title={`${vault.root} · click to switch`}>
+                {vaultName}
+              </button>
+              <div className="history">
+                <button onClick={() => step(-1)} disabled={hist.at === 0} title="Back (Alt ←)" aria-label="Back"><Icon name="back" size={16} /></button>
+                <button onClick={() => step(1)} disabled={hist.at === hist.stack.length - 1} title="Forward (Alt →)" aria-label="Forward"><Icon name="forward" size={16} /></button>
+              </div>
+            </div>
+            <span className="vault-sub">{notes.length} notes · {graph.edges.length} links</span>
           </header>
           <button className="search-field" onClick={() => setPalette(true)}>
             <Icon name="search" size={16} /> Search <kbd>{KEY}</kbd>
           </button>
-          <ul className="tree">{tree(paths_).map((n) => <Branch key={n.path} node={n} current={current} open={openNote} notes={notes} />)}</ul>
+          <div className="tree">
+            {recent.some((p) => paths_.includes(p)) && (
+              <>
+                <span className="eyebrow tree-label">Recent</span>
+                <ul className="recent">
+                  {recent.filter((p) => paths_.includes(p)).map((p) => (
+                    <li key={p}><Leaf path={p} current={current} open={openNote} notes={notes} /></li>
+                  ))}
+                </ul>
+                <span className="eyebrow tree-label">All notes</span>
+              </>
+            )}
+            <ul>{tree(paths_).map((n) => <Branch key={n.path} node={n} current={current} open={openNote} notes={notes} />)}</ul>
+          </div>
           <footer className="index-state" title={status}>
             <i className={`pulse ${status.startsWith("ready") ? "ok" : status.startsWith("offline") ? "off" : ""}`} />
             {status || "indexing"}
@@ -177,10 +229,8 @@ export default function App() {
           {view.kind === "note" ? (
             <div className="note-wrap">
               <Editor key={view.path} path={view.path} notes={paths_} open={openNote} create={create} onSaved={refresh} />
-              <Inspector path={view.path} open={openNote} onChange={refresh} />
+              <Inspector path={view.path} graph={graph} open={openNote} onChange={refresh} />
             </div>
-          ) : view.kind === "graph" ? (
-            <Graph open={openNote} />
           ) : view.kind === "review" ? (
             <section className="pad">
               <p className="eyebrow">Review</p>
@@ -202,69 +252,133 @@ export default function App() {
               )}
             </section>
           ) : (
-            <Home vault={vault} notes={notes} queue={queue.length} openSearch={() => setPalette(true)} review={() => setView({ kind: "review" })} />
+            <Home vault={vault} graph={graph} queue={queue.length} selected={selected} select={setSelected} open={openNote} openSearch={() => setPalette(true)} review={() => go({ kind: "review" })} create={() => create()} />
           )}
         </main>
       </div>
+      {agent && <Agent vault={vault} close={() => setAgent(false)} />}
       {palette && <Palette close={() => setPalette(false)} open={(p) => { setPalette(false); openNote(p); }} />}
     </div>
   );
 }
 
-function Home({ vault, notes, queue, openSearch, review }: { vault: VaultInfo; notes: NoteItem[]; queue: number; openSearch: () => void; review: () => void }) {
+function Home({ vault, graph, queue, selected, select, open, openSearch, review, create }: {
+  vault: VaultInfo; graph: GraphData; queue: number; selected: string | null; select: (p: string | null) => void;
+  open: (p: string) => void; openSearch: () => void; review: () => void; create: () => void;
+}) {
+  const notes = graph.nodes;
   const reviewed = notes.filter((n) => n.trust === "human").length;
   const pct = notes.length ? Math.round((reviewed / notes.length) * 100) : 0;
-  const [copied, setCopied] = useState(false);
-  const mcp = `claude mcp add farol -- farol mcp "${vault.root}"`;
+  const pick = selected && notes.some((n) => n.path === selected) ? selected : null;
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).closest("input, textarea, button, .overlay")) return;
+      if (e.key === "Escape") select(null);
+      if (e.key === "Enter" && pick) open(pick);
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [pick, select, open]);
   return (
-    <section className="pad home">
-      <p className="eyebrow">{vault.root.split(/[\\/]/).pop()}</p>
-      <h1 className="display">Ask your notes anything.</h1>
-      <button className="ask" onClick={openSearch}>
-        <Icon name="search" size={20} />
-        <span>Search by words or meaning</span>
-        <kbd>{KEY}</kbd>
-      </button>
-      <div className="stats">
-        <div className="card solid">
-          <span className="stat">{pct}%</span>
-          <span>reviewed by a person</span>
+    <section className="home">
+      {notes.length ? (
+        <Graph data={graph} open={open} selected={pick ?? undefined} onSelect={select} />
+      ) : (
+        <div className="home-empty">
+          <h1 className="display">An empty vault.</h1>
+          <button className="action" onClick={create}><Icon name="plus" size={18} /> Write the first note</button>
         </div>
-        <div className="card tinted">
-          <span className="stat">{notes.length}</span>
-          <span>notes</span>
-        </div>
-        <button className="card" onClick={review}>
-          <span className="stat">{queue}</span>
-          <span>waiting for review</span>
+      )}
+      <div className="home-top">
+        <button className="ask" onClick={openSearch}>
+          <Icon name="search" size={18} />
+          <span>Ask your notes anything</span>
+          <kbd>{KEY}</kbd>
         </button>
-      </div>
-      <div className="card connect">
-        <div>
-          <strong>Connect an agent</strong>
-          <p className="muted small">Claude Code, or any MCP client, reads and proposes notes. Proposals arrive as drafts for you to review.</p>
+        <div className="pills">
+          <span className="pill"><strong>{notes.length}</strong> notes</span>
+          <span className="pill"><strong>{pct}%</strong> reviewed</span>
+          <button className={`pill ${queue ? "hot" : ""}`} onClick={review}><strong>{queue}</strong> to review</button>
         </div>
-        <code>{mcp}</code>
-        <button className="ghost" onClick={() => navigator.clipboard.writeText(mcp).then(() => setCopied(true))}>{copied ? "Copied" : "Copy"}</button>
       </div>
-      <p className="hint">Writing as <code>{vault.author}</code></p>
+      {notes.length > 0 && !graph.edges.length && !pick && (
+        <p className="home-hint">No links yet. Write <code>[[Note name]]</code> inside a note to connect it to another one.</p>
+      )}
+      {notes.length > 0 && graph.edges.length > 0 && !pick && (
+        <p className="home-hint">Click a note to preview it, double-click to open. Drag to move, scroll to zoom.</p>
+      )}
+      {pick && <Peek key={pick} path={pick} graph={graph} open={open} select={select} />}
+      <span className="sr-only">Writing as {vault.author}</span>
     </section>
   );
 }
 
+/** The selected note on the map: what it is, how far to trust it, what it links to. Chips walk the map. */
+function Peek({ path, graph, open, select }: { path: string; graph: GraphData; open: (p: string) => void; select: (p: string | null) => void }) {
+  const [meta, setMeta] = useState<Meta | null>(null);
+  useEffect(() => void api.meta(path).then(setMeta).catch(() => setMeta(null)), [path]);
+  const near = neighborhood(graph, path).nodes.filter((n) => n.path !== path);
+  return (
+    <aside className="peek card" aria-label={`Preview of ${title(path)}`}>
+      <button className="peek-close" onClick={() => select(null)} aria-label="Close preview" title="Close (Esc)"><Icon name="close" size={16} /></button>
+      {path.includes("/") && <span className="crumb">{folder(path).split("/").join(" / ")}</span>}
+      <h2>{title(path)}</h2>
+      {meta && (
+        <>
+          <span className={`trust-chip ${meta.trust}`}><i className={`dot ${meta.trust}`} /> {meta.stale ? "Needs a new look" : trustLabel[meta.trust]}{meta.okf.type && ` · ${meta.okf.type}`}</span>
+          {meta.okf.description && <p className="peek-desc">{meta.okf.description}</p>}
+        </>
+      )}
+      <span className="eyebrow">Connected to {near.length}</span>
+      {near.length ? (
+        <div className="chips">{near.map((n) => <button key={n.path} className="chip" onClick={() => select(n.path)}><i className={`dot ${n.trust}`} /> {title(n.path)}</button>)}</div>
+      ) : (
+        <p className="muted small">Nothing yet.</p>
+      )}
+      <button className="action block" onClick={() => open(path)}>Open note <kbd className="on-action">↵</kbd></button>
+    </aside>
+  );
+}
+
+function Agent({ vault, close }: { vault: VaultInfo; close: () => void }) {
+  const [copied, setCopied] = useState(false);
+  const mcp = `claude mcp add farol -- farol mcp "${vault.root}"`;
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => e.key === "Escape" && close();
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [close]);
+  return (
+    <div className="overlay" onClick={close}>
+      <div className="palette agent" role="dialog" aria-label="Connect an agent" onClick={(e) => e.stopPropagation()}>
+        <h2>Connect an agent</h2>
+        <p className="muted">Claude Code, or any MCP client, searches this vault and proposes notes. Proposals arrive as drafts in Review, and search trusts them less until you check them.</p>
+        <div className="connect">
+          <code>{mcp}</code>
+          <button className="action" onClick={() => navigator.clipboard.writeText(mcp).then(() => setCopied(true))}>{copied ? "Copied" : "Copy"}</button>
+        </div>
+        <p className="hint">You write as <code>{vault.author}</code>.</p>
+      </div>
+    </div>
+  );
+}
+
+function Leaf({ path, current, open, notes }: { path: string; current: string; open: (p: string) => void; notes: NoteItem[] }) {
+  const n = notes.find((x) => x.path === path);
+  return (
+    <button className={`leaf ${current === path ? "on" : ""}`} onClick={() => open(path)} aria-current={current === path ? "page" : undefined}>
+      <i className={`dot ${n?.trust ?? "none"}`} title={trustLabel[n?.trust ?? "none"]} />
+      {title(path)}
+    </button>
+  );
+}
+
 function Branch({ node, current, open, notes }: { node: TreeNode; current: string; open: (p: string) => void; notes: NoteItem[] }) {
-  const [unfolded, setUnfolded] = useState(current.startsWith(node.path + "/"));
-  if (!node.dir) {
-    const n = notes.find((x) => x.path === node.path);
-    return (
-      <li>
-        <button className={`leaf ${current === node.path ? "on" : ""}`} onClick={() => open(node.path)}>
-          <i className={`dot ${n?.trust ?? "none"}`} title={trustLabel[n?.trust ?? "none"]} />
-          {title(node.path)}
-        </button>
-      </li>
-    );
-  }
+  const inside = current.startsWith(node.path + "/");
+  const [unfolded, setUnfolded] = useState(inside);
+  // Opening a note from the map, search or a link unfolds the folders down to it.
+  useEffect(() => { if (inside) setUnfolded(true); }, [inside]);
+  if (!node.dir) return <li><Leaf path={node.path} current={current} open={open} notes={notes} /></li>;
   return (
     <li>
       <button className="dir" onClick={() => setUnfolded(!unfolded)} aria-expanded={unfolded}>
@@ -276,7 +390,8 @@ function Branch({ node, current, open, notes }: { node: TreeNode; current: strin
   );
 }
 
-function Inspector({ path, open, onChange }: { path: string; open: (p: string) => void; onChange: () => void }) {
+function Inspector({ path, graph, open, onChange }: { path: string; graph: GraphData; open: (p: string) => void; onChange: () => void }) {
+  const local = useMemo(() => neighborhood(graph, path), [graph, path]);
   const [meta, setMeta] = useState<Meta | null>(null);
   const load = useCallback(() => api.meta(path).then(setMeta).catch(() => setMeta(null)), [path]);
   useEffect(() => void load(), [load]);
@@ -304,6 +419,12 @@ function Inspector({ path, open, onChange }: { path: string; open: (p: string) =
         </dl>
         {meta.problems.length > 0 && <p className="warn small">OKF: {meta.problems.join("; ")}</p>}
       </div>
+      {local.nodes.length > 1 && (
+        <div className="card map-card">
+          <span className="eyebrow">Around this note</span>
+          <Graph key={path} data={local} open={open} selected={path} compact />
+        </div>
+      )}
       <div className="card">
         <span className="eyebrow">Links</span>
         {meta.links.length ? <div className="chips">{meta.links.map((l) => <button key={l} className="chip" onClick={() => open(l)}>{title(l)}</button>)}</div> : <p className="muted small">None</p>}

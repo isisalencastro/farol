@@ -20,13 +20,13 @@ a misleading note planted: deprecated, stale, or an unreviewed agent draft that 
 
 | Mode | Recall@5 | MRR@10 | nDCG@10 | Trap rate ↓ |
 |---|---|---|---|---|
-| words (BM25) | 0.765 | 0.735 | 0.743 | 0.111 |
-| vector (multilingual-e5-small) | 0.971 | 0.911 | 0.933 | 0.444 |
-| hybrid (RRF) | 0.971 | 0.863 | 0.897 | 0.444 |
-| **hybrid + OKF trust (Farol)** | **0.971** | 0.906 | 0.929 | **0.000** |
+| words (BM25) | 0.794 | 0.716 | 0.736 | 0.222 |
+| vector (multilingual-e5-small) | 0.971 | 0.888 | 0.916 | 0.556 |
+| hybrid (RRF) | 0.971 | 0.863 | 0.890 | 0.556 |
+| **hybrid + OKF trust (Farol)** | **0.971** | 0.920 | 0.939 | **0.000** |
 
 *Trap rate*: share of trap questions where a misleading note ranks above the right one. Plain vector search falls for
-the trap almost half the time; Farol never does in this set, with the same recall. Honest caveats: the set is small
+the trap more than half the time; Farol never does in this set, with the same recall. Honest caveats: the set is small
 and was written by the author; with real vaults your numbers will differ. Run it on your own golden set.
 
 ## How it works
@@ -64,7 +64,7 @@ MCP tools: `search`, `read_note`, `list_notes`, `neighbors`, `propose_note`.
 
 Farol é um motor de conhecimento local para notas em Markdown: lê e escreve o padrão OKF, busca por palavras e por
 sentido ao mesmo tempo, pesa cada resultado pela confiança da nota e entrega tudo para agentes de IA pelo MCP, com a
-origem de cada trecho. Na avaliação acima, a busca só por vetor coloca uma nota enganosa na frente da certa em 44%
+origem de cada trecho. Na avaliação acima, a busca só por vetor coloca uma nota enganosa na frente da certa em 56%
 das perguntas com armadilha; o Farol, em 0%.
 
 MIT · made by [Isis Alencastro](https://github.com/isisalencastro)

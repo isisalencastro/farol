@@ -92,8 +92,11 @@ export function Editor({ path, notes, open, create, onSaved }: {
   return (
     <section className="note">
       <header className="note-bar">
-        <h1>{title(path)}</h1>
-        <span className="muted">{state}</span>
+        <div className="note-title">
+          {path.includes("/") && <span className="crumb">{path.split("/").slice(0, -1).join(" / ")}</span>}
+          <h1>{title(path)}</h1>
+        </div>
+        <span className="save-state">{state}</span>
         <div className="segmented" role="group" aria-label="Mode">
           <button className={mode === "read" ? "on" : ""} onClick={() => (flush(), setMode("read"))}>Read</button>
           <button className={mode === "write" ? "on" : ""} onClick={() => setMode("write")}>Write</button>

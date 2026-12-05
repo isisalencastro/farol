@@ -1,0 +1,23 @@
+[package]
+name = "farol-cli"
+description = "Farol command line: index, search, check, eval and the MCP server."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "farol"
+path = "src/main.rs"
+
+[features]
+default = []
+local-embed = ["farol-core/local-embed"]
+
+[dependencies]
+farol-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile = "3"

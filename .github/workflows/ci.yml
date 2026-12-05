@@ -1,0 +1,35 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      # The real embedding model (ONNX Runtime) must build and run on every OS.
+      - run: cargo build --release -p farol-cli --features local-embed
+      - name: eval with the real model
+        shell: bash
+        run: |
+          ./target/release/farol eval examples/vault examples/golden.json --json > eval.json
+          cat eval.json
+          python3 - <<'PY'
+          import json
+          s = {x["mode"]: x for x in json.load(open("eval.json"))}
+          t = s["hybrid_trust"]
+          assert t["recall_at_5"] >= 0.95, t
+          assert t["trap_rate"] == 0.0, t
+          PY

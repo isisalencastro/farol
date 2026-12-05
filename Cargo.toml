@@ -1,0 +1,15 @@
+[workspace]
+members = ["crates/farol-core", "crates/farol-cli"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/isisalencastro/farol"
+
+[workspace.dependencies]
+farol-core = { path = "crates/farol-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }

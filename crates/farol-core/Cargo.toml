@@ -1,0 +1,23 @@
+[package]
+name = "farol-core"
+description = "Local knowledge engine: OKF notes, hybrid search weighted by trust, MCP-ready."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = []
+# Real multilingual embeddings (ONNX, downloaded once). Without it Farol uses a hashing embedder.
+local-embed = ["dep:fastembed"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+rusqlite = { version = "0.43", features = ["bundled"] }
+sha2 = "0.10"
+fastembed = { version = "7", optional = true }
+
+[dev-dependencies]
+tempfile = "3"

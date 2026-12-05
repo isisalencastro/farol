@@ -1,0 +1,4 @@
+target/
+.farol/
+node_modules/
+dist/

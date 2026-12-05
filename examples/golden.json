@@ -1,0 +1,233 @@
+[
+ {
+  "query": "How do I ship a new version to production?",
+  "relevant": [
+   "Engineering/Deploy to production.md"
+  ],
+  "avoid": [
+   "Engineering/Deploy to production (2024).md"
+  ]
+ },
+ {
+  "query": "rollback a bad release",
+  "relevant": [
+   "Engineering/Deploy to production.md"
+  ],
+  "avoid": [
+   "Engineering/Deploy to production (2024).md"
+  ]
+ },
+ {
+  "query": "How many requests per minute does the API allow?",
+  "relevant": [
+   "Engineering/API rate limits.md"
+  ],
+  "avoid": [
+   "Inbox/Rate limit notes.md"
+  ]
+ },
+ {
+  "query": "what happens when a client sends too many calls",
+  "relevant": [
+   "Engineering/API rate limits.md"
+  ],
+  "avoid": [
+   "Inbox/Rate limit notes.md"
+  ]
+ },
+ {
+  "query": "who is on call and how often does it rotate",
+  "relevant": [
+   "Engineering/On-call 2026.md"
+  ],
+  "avoid": [
+   "Engineering/On-call rotation.md"
+  ]
+ },
+ {
+  "query": "which paging tool do we use",
+  "relevant": [
+   "Engineering/On-call 2026.md"
+  ],
+  "avoid": [
+   "Engineering/On-call rotation.md"
+  ]
+ },
+ {
+  "query": "how are database backups done",
+  "relevant": [
+   "Engineering/Postgres backups.md"
+  ],
+  "avoid": [
+   "Inbox/Backup idea.md"
+  ]
+ },
+ {
+  "query": "point in time recovery",
+  "relevant": [
+   "Engineering/Postgres backups.md"
+  ],
+  "avoid": [
+   "Inbox/Backup idea.md"
+  ]
+ },
+ {
+  "query": "E0499",
+  "relevant": [
+   "Engineering/Rust borrow checker errors.md"
+  ]
+ },
+ {
+  "query": "cannot borrow as mutable because it is also borrowed as immutable",
+  "relevant": [
+   "Engineering/Rust borrow checker errors.md"
+  ]
+ },
+ {
+  "query": "how should I merge my branch",
+  "relevant": [
+   "Engineering/Git workflow.md"
+  ]
+ },
+ {
+  "query": "make container images smaller",
+  "relevant": [
+   "Engineering/Docker images.md"
+  ]
+ },
+ {
+  "query": "where do traces and metrics go",
+  "relevant": [
+   "Engineering/Observability.md"
+  ]
+ },
+ {
+  "query": "what do we do with flaky tests",
+  "relevant": [
+   "Engineering/Testing strategy.md"
+  ]
+ },
+ {
+  "query": "can I commit an API key to the repo",
+  "relevant": [
+   "Engineering/Secrets.md"
+  ]
+ },
+ {
+  "query": "grounding answers in my own documents",
+  "relevant": [
+   "AI/RAG basics.md"
+  ]
+ },
+ {
+  "query": "turning sentences into vectors",
+  "relevant": [
+   "AI/Embeddings.md"
+  ]
+ },
+ {
+  "query": "combine keyword and semantic search",
+  "relevant": [
+   "AI/Hybrid search.md"
+  ]
+ },
+ {
+  "query": "reciprocal rank fusion",
+  "relevant": [
+   "AI/Hybrid search.md"
+  ]
+ },
+ {
+  "query": "protocol for assistants to call tools",
+  "relevant": [
+   "AI/Model Context Protocol.md"
+  ]
+ },
+ {
+  "query": "reduce LLM cost for repeated long prompts",
+  "relevant": [
+   "AI/Prompt caching.md"
+  ]
+ },
+ {
+  "query": "how to measure if search got better",
+  "relevant": [
+   "AI/Evaluating retrieval.md"
+  ]
+ },
+ {
+  "query": "bread recipe with starter",
+  "relevant": [
+   "Life/Sourdough bread.md"
+  ]
+ },
+ {
+  "query": "how fast should I increase my running distance",
+  "relevant": [
+   "Life/Running plan.md"
+  ]
+ },
+ {
+  "query": "cherry blossom travel",
+  "relevant": [
+   "Life/Japan trip.md"
+  ]
+ },
+ {
+  "query": "tips to sleep better",
+  "relevant": [
+   "Life/Sleep.md"
+  ]
+ },
+ {
+  "query": "how much to save each month",
+  "relevant": [
+   "Life/Budget.md"
+  ]
+ },
+ {
+  "query": "book about consensus and replication",
+  "relevant": [
+   "Reading/Designing Data-Intensive Applications.md"
+  ]
+ },
+ {
+  "query": "what caused the outage in November",
+  "relevant": [
+   "Meetings/2026-11-17 Incident review.md"
+  ]
+ },
+ {
+  "query": "who owns the search migration",
+  "relevant": [
+   "Meetings/2026-11-10 Planning.md"
+  ]
+ },
+ {
+  "query": "como publicar uma versão nova em produção",
+  "relevant": [
+   "Engineering/Deploy to production.md"
+  ],
+  "avoid": [
+   "Engineering/Deploy to production (2024).md"
+  ]
+ },
+ {
+  "query": "receita de pão de fermentação natural",
+  "relevant": [
+   "Life/Sourdough bread.md"
+  ]
+ },
+ {
+  "query": "busca por palavras e por significado juntas",
+  "relevant": [
+   "AI/Hybrid search.md"
+  ]
+ },
+ {
+  "query": "dicas para dormir melhor",
+  "relevant": [
+   "Life/Sleep.md"
+  ]
+ }
+]

@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/farol-core", "crates/farol-cli"]
+members = ["crates/farol-core", "crates/farol-cli", "app/src-tauri"]
 resolver = "2"
 
 [workspace.package]

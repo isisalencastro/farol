@@ -8,6 +8,8 @@ pub mod okf;
 pub mod search;
 pub mod vault;
 
+pub use chrono;
+
 pub fn now() -> chrono::DateTime<chrono::FixedOffset> {
     chrono::Local::now().fixed_offset()
 }

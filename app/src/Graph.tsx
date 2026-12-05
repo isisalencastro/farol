@@ -1,7 +1,7 @@
 // The link graph on a canvas: a force layout computed once (no idle CPU), then pan, zoom, drag and hover.
 // Hovering or selecting a note lights it and its neighbors and dims the rest. Used full size on the home screen and
 // small, around one note, in the note's knowledge card.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { NoteItem } from "./api";
 import { title } from "./notes";
 
@@ -70,7 +70,9 @@ export function Graph({ data, open, selected, onSelect, compact = false }: {
   compact?: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [hover, setHover] = useState<string | null>(null);
+  // Hover and selection only repaint the canvas: no React render, no new canvas, on every mouse move.
+  const hover = useRef<string | null>(null);
+  const sel = useRef(selected);
   const pos = useMemo(() => {
     const p = layout(data, compact ? new Map() : kept.pos);
     if (!compact) kept.pos = p;
@@ -90,6 +92,7 @@ export function Graph({ data, open, selected, onSelect, compact = false }: {
   const fitted = useRef(!compact && !!kept.cam);
   const redraw = useRef<() => void>(() => {});
   const fit = useRef<() => void>(() => {});
+  const show = useRef<() => void>(() => {});
   const zoom = (f: number) => {
     const c = canvas.current!, t = cam.current, cx = c.width / 2, cy = c.height / 2;
     const k = Math.min(Math.max(t.k * f, 0.15), 5);
@@ -102,12 +105,6 @@ export function Graph({ data, open, selected, onSelect, compact = false }: {
     const ctx = c.getContext("2d")!;
     const css = getComputedStyle(document.documentElement);
     const dpr = devicePixelRatio;
-    const focus = hover ?? selected ?? null;
-    const near = new Set<string>();
-    if (focus) {
-      near.add(focus);
-      for (const [a, b] of data.edges) if (a === focus) near.add(b); else if (b === focus) near.add(a);
-    }
     const screen = (p: P) => ({ x: p.x * cam.current.k + cam.current.x, y: p.y * cam.current.k + cam.current.y });
     const radius = (path: string) => (4 + Math.sqrt(degree.get(path) ?? 0) * 2.2) * dpr * Math.min(Math.max(Math.sqrt(cam.current.k), 0.8), 2) * (compact ? 1.1 : 1);
 
@@ -127,8 +124,17 @@ export function Graph({ data, open, selected, onSelect, compact = false }: {
       draw();
     };
 
+    let queued = 0;
     const draw = () => {
+      cancelAnimationFrame(queued);
+      queued = 0;
       if (!compact) kept.cam = cam.current;
+      const selected = sel.current, focus = hover.current ?? selected ?? null;
+      const near = new Set<string>();
+      if (focus) {
+        near.add(focus);
+        for (const [a, b] of data.edges) if (a === focus) near.add(b); else if (b === focus) near.add(a);
+      }
       ctx.clearRect(0, 0, c.width, c.height);
       const line = css.getPropertyValue("--line"), accent = css.getPropertyValue("--accent");
       for (const [s, t] of data.edges) {
@@ -162,7 +168,9 @@ export function Graph({ data, open, selected, onSelect, compact = false }: {
       }
       ctx.globalAlpha = 1;
     };
-    redraw.current = draw;
+    // Wheel and pointer moves come faster than the screen refreshes: paint once per frame.
+    const later = () => { if (!queued) queued = requestAnimationFrame(draw); };
+    redraw.current = later;
 
     const size = () => {
       c.width = c.clientWidth * dpr;
@@ -170,14 +178,17 @@ export function Graph({ data, open, selected, onSelect, compact = false }: {
       if (!fitted.current) { fitted.current = true; fit.current(); } else draw();
     };
     size();
-    // Coming back home with a note selected that is off screen: bring it to the middle.
-    if (selected && pos.has(selected)) {
-      const S = screen(pos.get(selected)!);
-      if (S.x < 0 || S.y < 0 || S.x > c.width || S.y > c.height) {
-        cam.current = { ...cam.current, x: cam.current.x + c.width / 2 - S.x, y: cam.current.y + c.height / 2 - S.y };
-        draw();
+    // A note selected off screen (coming back home, or picked in the preview card): bring it to the middle.
+    show.current = () => {
+      const p = sel.current && pos.get(sel.current);
+      if (p) {
+        const S = screen(p);
+        if (S.x < 0 || S.y < 0 || S.x > c.width || S.y > c.height)
+          cam.current = { ...cam.current, x: cam.current.x + c.width / 2 - S.x, y: cam.current.y + c.height / 2 - S.y };
       }
-    }
+      later();
+    };
+    show.current();
     const ro = new ResizeObserver(size);
     ro.observe(c);
 
@@ -200,7 +211,7 @@ export function Graph({ data, open, selected, onSelect, compact = false }: {
     const move = (ev: PointerEvent) => {
       const h = at(ev);
       if (!drag) {
-        if (h.node !== hover) setHover(h.node);
+        if (h.node !== hover.current) { hover.current = h.node; later(); }
         c.style.cursor = h.node ? "pointer" : "grab";
         return;
       }
@@ -211,7 +222,7 @@ export function Graph({ data, open, selected, onSelect, compact = false }: {
       if (drag.node) { const p = pos.get(drag.node)!; p.x += dx / cam.current.k; p.y += dy / cam.current.k; }
       else cam.current = { ...cam.current, x: cam.current.x + dx, y: cam.current.y + dy };
       drag.x = h.x; drag.y = h.y;
-      draw();
+      later();
     };
     const up = () => {
       const d = drag;
@@ -221,14 +232,23 @@ export function Graph({ data, open, selected, onSelect, compact = false }: {
       else onSelect?.(d.node);
     };
     const dbl = (ev: MouseEvent) => { const h = at(ev); if (h.node) open(h.node); };
+    // Vertical wheel and pinch zoom around the pointer (as in Obsidian); a sideways scroll pans. Lines and pages are
+    // turned into pixels and each step is capped, so mice and touchpads move at a similar speed.
     const wheel = (ev: WheelEvent) => {
       ev.preventDefault();
-      const h = at(ev), t = cam.current;
-      const k = Math.min(Math.max(t.k * Math.exp(-ev.deltaY * 0.0015), 0.15), 5);
-      cam.current = { k, x: h.x - ((h.x - t.x) * k) / t.k, y: h.y - ((h.y - t.y) * k) / t.k };
-      draw();
+      const unit = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? c.clientHeight : 1;
+      const dx = ev.deltaX * unit, dy = ev.deltaY * unit;
+      const sideways = !ev.ctrlKey && Math.abs(dx) > Math.abs(dy);
+      const t = cam.current;
+      if (sideways) cam.current = { ...t, x: t.x - dx * dpr, y: t.y - dy * dpr };
+      else {
+        const h = at(ev);
+        const k = Math.min(Math.max(t.k * Math.exp(-Math.max(Math.min(dy, 120), -120) * (ev.ctrlKey ? 0.01 : 0.0015)), 0.15), 5);
+        cam.current = { k, x: h.x - ((h.x - t.x) * k) / t.k, y: h.y - ((h.y - t.y) * k) / t.k };
+      }
+      later();
     };
-    const leave = () => { if (!drag) setHover(null); };
+    const leave = () => { if (!drag && hover.current) { hover.current = null; later(); } };
     c.addEventListener("pointerdown", down);
     c.addEventListener("pointermove", move);
     c.addEventListener("pointerup", up);
@@ -238,6 +258,7 @@ export function Graph({ data, open, selected, onSelect, compact = false }: {
     const theme = new MutationObserver(draw);
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     return () => {
+      cancelAnimationFrame(queued);
       ro.disconnect();
       theme.disconnect();
       c.removeEventListener("pointerdown", down);
@@ -247,7 +268,9 @@ export function Graph({ data, open, selected, onSelect, compact = false }: {
       c.removeEventListener("dblclick", dbl);
       c.removeEventListener("wheel", wheel);
     };
-  }, [data, pos, degree, hubs, hover, selected, compact, open, onSelect]);
+  }, [data, pos, degree, hubs, compact, open, onSelect]);
+
+  useEffect(() => { sel.current = selected; show.current(); }, [selected]);
 
   return (
     <div className={compact ? "graph mini" : "graph"}>

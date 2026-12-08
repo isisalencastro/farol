@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Farol · Suas notas, confiáveis para a sua IA</title>
+  <meta name="description" content="Motor de conhecimento local para notas em Markdown. Busca por palavras e por sentido, pesa cada resultado pela confiança da nota e entrega tudo aos agentes de IA via MCP, com a origem de cada trecho.">
+  <meta name="theme-color" content="#030817">
+  <meta property="og:title" content="Farol · Suas notas, confiáveis para a sua IA">
+  <meta property="og:description" content="Busca vetorial cai na nota enganosa em 56% das perguntas com armadilha. O Farol, em 0%. Local, open source, MCP.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+
+  <header class="nav" id="top">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="Farol, início">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 1024 1024"><path d="M600 330 880 210v250z" fill="currentColor" opacity=".35"/><path d="M420 830 460 360h104l40 470z" fill="currentColor"/><path d="M436 270h152v90H436z" fill="currentColor"/><path d="M470 220h84l20 50H450z" fill="currentColor"/><path d="M300 830h424" stroke="currentColor" stroke-width="48" stroke-linecap="round"/></svg>
+        </span>
+        Farol
+      </a>
+      <nav aria-label="Principal">
+        <ul class="nav-links">
+          <li><a href="#problema">Problema</a></li>
+          <li><a href="#como">Como funciona</a></li>
+          <li><a href="#resultados">Resultados</a></li>
+          <li><a href="#comecar">Começar</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/isisalencastro/farol">
+        <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO: promessa + prova em uma tela -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Open source · local-first · MCP</p>
+          <h1>Suas notas,<br><span class="accent">confiáveis</span> para a sua IA.</h1>
+          <p class="lead">O Farol busca nas suas notas em Markdown por palavras e por sentido, <strong>pesa cada resultado pela confiança da nota</strong> e entrega tudo aos agentes de IA com a origem de cada trecho. Tudo no seu computador.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#comecar">Começar em 1 minuto
+              <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="btn btn-ghost" href="#resultados">Ver os números</a>
+          </div>
+          <ul class="trust-row" aria-label="Destaques">
+            <li><strong>0%</strong> armadilhas</li>
+            <li><strong>0.971</strong> recall@5</li>
+            <li><strong>MIT</strong> licença</li>
+          </ul>
+        </div>
+
+        <!-- Mock: o mesmo pedido, duas respostas -->
+        <figure class="demo" aria-label="Exemplo: busca por 'como fazemos deploy' com o Farol">
+          <div class="demo-bar">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <code>farol search ~/notas "como fazemos deploy"</code>
+          </div>
+          <ol class="results">
+            <li class="result ok">
+              <div class="r-head">
+                <span class="r-rank">1</span>
+                <span class="r-title">Engineering/deploy-v3.md</span>
+                <span class="badge badge-human" title="Revisada por uma pessoa depois da última mudança">✓ revisada</span>
+              </div>
+              <p class="r-snip">Deploy via pipeline <mark>blue-green</mark>; aprovar no canal #release…</p>
+              <div class="r-meta"><code>L12–L19</code><span>stable</span><span class="w">confiança ×1.15</span></div>
+            </li>
+            <li class="result trap">
+              <div class="r-head">
+                <span class="r-rank">2</span>
+                <span class="r-title">Engineering/deploy-playbook.md</span>
+                <span class="badge badge-warn" title="Nota obsoleta">deprecated</span>
+              </div>
+              <p class="r-snip">Rodar <mark>deploy.sh</mark> manualmente no servidor…</p>
+              <div class="r-meta"><code>L4–L9</code><span>vencida</span><span class="w">confiança ×0.30</span></div>
+            </li>
+            <li class="result draft">
+              <div class="r-head">
+                <span class="r-rank">3</span>
+                <span class="r-title">Inbox/deploy-notes.md</span>
+                <span class="badge badge-agent" title="Escrita por um agente, ainda não revisada">agente · rascunho</span>
+              </div>
+              <p class="r-snip">Sugestão: usar <mark>canary</mark> em vez de blue-green…</p>
+              <div class="r-meta"><code>L1–L6</code><span>draft</span><span class="w">confiança ×0.77</span></div>
+            </li>
+          </ol>
+          <figcaption>A nota obsoleta parece certa para a busca vetorial. O Farol sabe que não é.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- PROBLEMA -->
+    <section class="section" id="problema" aria-labelledby="problema-t">
+      <div class="wrap">
+        <p class="eyebrow">O problema</p>
+        <h2 id="problema-t">Busca vetorial acha o que <em>parece</em> certo.</h2>
+        <p class="sub">Num vault de verdade, isso inclui exatamente as notas que você não quer que a sua IA leia como verdade.</p>
+        <div class="cards three">
+          <article class="card">
+            <span class="card-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z M9 9h6 M9 13h6 M9 17h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 20 20 4" stroke="currentColor" stroke-width="1.6"/></svg>
+            </span>
+            <h3>O playbook obsoleto</h3>
+            <p>Escrito com cuidado, cheio das palavras certas, e substituído há seis meses.</p>
+          </article>
+          <article class="card">
+            <span class="card-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 9v4l3 2 M9 2h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </span>
+            <h3>A escala vencida</h3>
+            <p>Quem está de plantão, qual chave usar: estava certo no mês passado.</p>
+          </article>
+          <article class="card">
+            <span class="card-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3v4 M9 12h.01 M15 12h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </span>
+            <h3>O rascunho de outro agente</h3>
+            <p>Uma IA escreveu semana passada. Ninguém revisou. Ele contradiz a resposta certa.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMO FUNCIONA -->
+    <section class="section alt" id="como" aria-labelledby="como-t">
+      <div class="wrap">
+        <p class="eyebrow">Como funciona</p>
+        <h2 id="como-t">Três camadas, um resultado em que dá para confiar.</h2>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-n">01</span>
+            <h3>Cada nota diz o que é</h3>
+            <p>O Farol lê e escreve o <a href="https://github.com/open-knowledge-format/open-knowledge-format">Open Knowledge Format</a> (OKF v0.3) no cabeçalho das suas notas: tipo, autor, status, quem revisou, até quando vale. Compatível com Obsidian, sem apagar chaves que ele não conhece.</p>
+            <pre class="snippet" aria-label="Exemplo de cabeçalho OKF"><code><span class="k">status</span>: stable
+<span class="k">generated</span>:
+  <span class="k">by</span>: human:isis
+<span class="k">verified</span>:
+  <span class="k">by</span>: human:isis
+  <span class="k">at</span>: 2026-11-30</code></pre>
+          </li>
+          <li class="step">
+            <span class="step-n">02</span>
+            <h3>Busca híbrida × confiança</h3>
+            <p>Palavras (BM25) e sentido (embeddings multilíngues) fundidos por RRF, multiplicados pelo peso de confiança da nota.</p>
+            <dl class="weights">
+              <div><dt>stable</dt><dd>×1.00</dd></div>
+              <div><dt>draft</dt><dd>×0.85</dd></div>
+              <div><dt>deprecated</dt><dd>×0.50</dd></div>
+              <div><dt>vencida</dt><dd>×0.60</dd></div>
+              <div class="pos"><dt>revisada por pessoa</dt><dd>×1.15</dd></div>
+              <div><dt>nunca revisada</dt><dd>×0.90</dd></div>
+            </dl>
+          </li>
+          <li class="step">
+            <span class="step-n">03</span>
+            <h3>MCP com proveniência</h3>
+            <p>Claude Code, Cursor ou qualquer cliente MCP recebe o trecho com arquivo, seção, linhas, quem escreveu e se foi revisado. Nada de resposta sem origem.</p>
+            <ul class="tags" aria-label="Ferramentas MCP">
+              <li><code>search</code></li><li><code>read_note</code></li><li><code>list_notes</code></li><li><code>neighbors</code></li><li><code>propose_note</code></li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- RESULTADOS -->
+    <section class="section" id="resultados" aria-labelledby="res-t">
+      <div class="wrap res-grid">
+        <div>
+          <p class="eyebrow">Resultados medidos</p>
+          <h2 id="res-t">Mesmo recall. <span class="accent">Zero</span> armadilhas.</h2>
+          <p class="sub">Avaliação pública no vault de exemplo: 29 notas, 34 perguntas em português e inglês, 9 delas com uma nota enganosa plantada.</p>
+          <p class="fine"><strong>Taxa de armadilha</strong>: parcela das perguntas em que uma nota enganosa aparece acima da certa. Ressalva honesta: o conjunto é pequeno e foi escrito pela autora. Rode o <code>farol eval</code> no seu próprio vault.</p>
+        </div>
+
+        <figure class="chart" aria-labelledby="chart-cap">
+          <figcaption id="chart-cap" class="chart-title">Taxa de armadilha por modo de busca <span>(menor é melhor)</span></figcaption>
+          <div class="bars" role="list">
+            <div class="bar-row" role="listitem" tabindex="0" data-tip="Palavras (BM25): 22,2% · recall@5 0.794">
+              <span class="bar-label">Palavras (BM25)</span>
+              <span class="bar-track"><span class="bar" style="--v:22.2"></span></span>
+              <span class="bar-val">22%</span>
+            </div>
+            <div class="bar-row" role="listitem" tabindex="0" data-tip="Vetor (e5-small): 55,6% · recall@5 0.971">
+              <span class="bar-label">Vetor</span>
+              <span class="bar-track"><span class="bar" style="--v:55.6"></span></span>
+              <span class="bar-val">56%</span>
+            </div>
+            <div class="bar-row" role="listitem" tabindex="0" data-tip="Híbrida (RRF): 55,6% · recall@5 0.971">
+              <span class="bar-label">Híbrida (RRF)</span>
+              <span class="bar-track"><span class="bar" style="--v:55.6"></span></span>
+              <span class="bar-val">56%</span>
+            </div>
+            <div class="bar-row hl" role="listitem" tabindex="0" data-tip="Farol (híbrida + confiança OKF): 0% · recall@5 0.971">
+              <span class="bar-label">Farol</span>
+              <span class="bar-track"><span class="bar zero" style="--v:0"></span></span>
+              <span class="bar-val">0%</span>
+            </div>
+          </div>
+          <div class="tip" role="status" aria-live="polite" hidden></div>
+
+          <details class="table-view">
+            <summary>Ver tabela completa</summary>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th scope="col">Modo</th><th scope="col">Recall@5</th><th scope="col">MRR@10</th><th scope="col">nDCG@10</th><th scope="col">Armadilha ↓</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Palavras (BM25)</th><td>0.794</td><td>0.716</td><td>0.736</td><td>0.222</td></tr>
+                  <tr><th scope="row">Vetor (multilingual-e5-small)</th><td>0.971</td><td>0.888</td><td>0.916</td><td>0.556</td></tr>
+                  <tr><th scope="row">Híbrida (RRF)</th><td>0.971</td><td>0.863</td><td>0.890</td><td>0.556</td></tr>
+                  <tr class="hl"><th scope="row">Híbrida + confiança OKF (Farol)</th><td><strong>0.971</strong></td><td>0.920</td><td>0.939</td><td><strong>0.000</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </figure>
+      </div>
+    </section>
+
+    <!-- REVISÃO + LOCAL -->
+    <section class="section alt" aria-labelledby="ctrl-t">
+      <div class="wrap">
+        <p class="eyebrow">Você no controle</p>
+        <h2 id="ctrl-t">Agentes propõem. Pessoas aprovam.</h2>
+        <div class="cards two">
+          <article class="card card-lg">
+            <h3>Fila de revisão</h3>
+            <p>Quando um agente escreve uma nota pelo MCP, ela entra sempre como <code>status: draft</code>, assinada pelo agente e sem <code>verified</code>. Só uma pessoa marca uma nota como revisada, e só então ela ganha peso total na busca.</p>
+            <div class="flow" aria-label="Fluxo: agente propõe, entra como rascunho, pessoa revisa, nota confiável">
+              <span>agente propõe</span><i aria-hidden="true">→</i><span>rascunho ×0.77</span><i aria-hidden="true">→</i><span>você revisa</span><i aria-hidden="true">→</i><span class="strong">confiável ×1.15</span>
+            </div>
+          </article>
+          <article class="card card-lg">
+            <h3>Tudo no seu computador</h3>
+            <p>Os <code>.md</code> são a fonte da verdade. O índice (SQLite + vetores) fica em <code>vault/.farol/</code>, é descartável e se refaz. Os embeddings rodam localmente via ONNX. Nada sai da sua máquina.</p>
+            <ul class="checks">
+              <li>Linux, Windows e macOS</li>
+              <li>App desktop (Tauri) com editor, grafo e fila de revisão</li>
+              <li>Abre o seu vault do Obsidian como está</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMEÇAR -->
+    <section class="section" id="comecar" aria-labelledby="go-t">
+      <div class="wrap narrow center">
+        <p class="eyebrow">Começar</p>
+        <h2 id="go-t">Dê ao seu agente notas em que ele pode confiar.</h2>
+        <p class="sub">Instale a CLI, indexe o seu vault e conecte ao Claude Code.</p>
+        <div class="terminal">
+          <div class="term-head">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="term-title">terminal</span>
+            <button class="copy" type="button" data-copy="install">Copiar</button>
+          </div>
+<pre id="install"><code><span class="c"># instalar</span>
+cargo install --git https://github.com/isisalencastro/farol farol-cli --features local-embed
+
+<span class="c"># checar o padrão OKF e buscar</span>
+farol check  ~/notas
+farol search ~/notas "como fazemos deploy"
+
+<span class="c"># dar suas notas ao Claude Code</span>
+claude mcp add farol -- farol mcp ~/notas</code></pre>
+        </div>
+        <div class="cta-row center">
+          <a class="btn btn-primary" href="https://github.com/isisalencastro/farol">Ver no GitHub</a>
+          <a class="btn btn-ghost" href="https://github.com/isisalencastro/farol/releases">Baixar o app desktop</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span class="brand small">
+        <span class="logo" aria-hidden="true"><svg viewBox="0 0 1024 1024"><path d="M420 830 460 360h104l40 470z" fill="currentColor"/><path d="M436 270h152v90H436z" fill="currentColor"/><path d="M470 220h84l20 50H450z" fill="currentColor"/><path d="M300 830h424" stroke="currentColor" stroke-width="48" stroke-linecap="round"/></svg></span>
+        Farol
+      </span>
+      <p>MIT · feito por <a href="https://github.com/isisalencastro">Isis Alencastro</a></p>
+    </div>
+  </footer>
+
+  <script>
+    // Copiar comandos (sem as linhas de comentário)
+    document.querySelectorAll('[data-copy]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var text = document.getElementById(btn.dataset.copy).innerText
+          .split('\n').filter(function (l) { return l.trim() && !l.trim().startsWith('#'); }).join('\n');
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = 'Copiado ✓'; btn.classList.add('done');
+          setTimeout(function () { btn.textContent = 'Copiar'; btn.classList.remove('done'); }, 1800);
+        });
+      });
+    });
+
+    // Tooltip do gráfico (hover e foco de teclado)
+    var tip = document.querySelector('.tip');
+    var chart = document.querySelector('.chart');
+    document.querySelectorAll('.bar-row').forEach(function (row) {
+      function show() {
+        var r = row.getBoundingClientRect(), c = chart.getBoundingClientRect();
+        tip.textContent = row.dataset.tip; tip.hidden = false;
+        tip.style.top = (r.top - c.top - 40) + 'px';
+      }
+      function hide() { tip.hidden = true; }
+      row.addEventListener('mouseenter', show); row.addEventListener('focus', show);
+      row.addEventListener('mouseleave', hide); row.addEventListener('blur', hide);
+    });
+
+    // Revelar ao rolar (respeita "reduzir movimento")
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { threshold: 0.15 });
+      document.querySelectorAll('.section .wrap, .chart').forEach(function (el) { el.classList.add('reveal'); io.observe(el); });
+    }
+  </script>
+</body>
+</html>

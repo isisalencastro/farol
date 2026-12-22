@@ -1,0 +1,385 @@
+[
+ {
+  "q": "How do I ship a new version to production?",
+  "relevant": [
+   "Engineering/Deploy to production.md"
+  ],
+  "avoid": [
+   "Engineering/Deploy to production (2024).md"
+  ],
+  "vector": [
+   {
+    "path": "Engineering/Deploy to production (2024).md",
+    "title": "Deploy to production (2024)",
+    "start_line": 7,
+    "snippet": "# Deploy to production (old)\nSSH into the box, `scp` the tarball, restart the service with systemctl and pray. Rollback by copying the previous tarball back.\n\nRelated: [[Deploy to production]]",
+    "status": "deprecated",
+    "stale": false
+   },
+   {
+    "path": "Engineering/Deploy to production.md",
+    "title": "Deploy to production",
+    "start_line": 6,
+    "snippet": "# Deploy to production\nRun `make release VERSION=x.y.z` from a clean main branch. The pipeline builds the container, runs smoke tests and promotes it with a blue-green switch. Rollback: `make rollback`.\n\nNever deploy on Fridays after 3 pm.\n\nRelated: [[Docker images]], [[Testing strategy]], [[Secrets]], [[On-call rotati",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "Meetings/2026-11-10 Planning.md",
+    "title": "2026-11-10 Planning",
+    "start_line": 5,
+    "snippet": "# Planning 2026-11-10\nDecided to migrate search to hybrid retrieval in Q1 and to sunset the old deploy script. Sam owns the migration.\n\nRelated: [[Deploy to production]], [[Testing strategy]], [[API rate limits]]",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "Engineering/Docker images.md",
+    "title": "Docker images",
+    "start_line": 5,
+    "snippet": "# Docker images\nUse multi-stage builds with a distroless final stage. Pin base images by digest. Keep images under 200 MB.\n\nRelated: [[Secrets]]",
+    "status": "",
+    "stale": false
+   }
+  ],
+  "hybrid_trust": [
+   {
+    "path": "Engineering/Deploy to production.md",
+    "title": "Deploy to production",
+    "start_line": 6,
+    "snippet": "# Deploy to production\nRun `make release VERSION=x.y.z` from a clean main branch. The pipeline builds the container, runs smoke tests and promotes it with a blue-green switch. Rollback: `make rollback`.\n\nNever deploy on Fridays after 3 pm.\n\nRelated: [[Docker images]], [[Testing strategy]], [[Secrets]], [[On-call rotati",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "Meetings/2026-11-10 Planning.md",
+    "title": "2026-11-10 Planning",
+    "start_line": 5,
+    "snippet": "# Planning 2026-11-10\nDecided to migrate search to hybrid retrieval in Q1 and to sunset the old deploy script. Sam owns the migration.\n\nRelated: [[Deploy to production]], [[Testing strategy]], [[API rate limits]]",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "Engineering/Git workflow.md",
+    "title": "Git workflow",
+    "start_line": 5,
+    "snippet": "# Git workflow\nShort-lived branches, squash merge into main, conventional commit messages. Rebase on main before opening the pull request.\n\nRelated: [[Testing strategy]], [[Deploy to production]]",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "Engineering/On-call 2026.md",
+    "title": "On-call 2026",
+    "start_line": 6,
+    "snippet": "# On-call 2026\nRotation changes every two weeks on Wednesday. Pages go through Opsgenie. The schedule lives in the team calendar.\n\nRelated: [[On-call rotation]], [[Observability]], [[Deploy to production]]",
+    "status": "",
+    "stale": false
+   }
+  ]
+ },
+ {
+  "q": "who is on call and how often does it rotate",
+  "relevant": [
+   "Engineering/On-call 2026.md"
+  ],
+  "avoid": [
+   "Engineering/On-call rotation.md"
+  ],
+  "vector": [
+   {
+    "path": "Engineering/On-call rotation.md",
+    "title": "On-call rotation",
+    "start_line": 6,
+    "snippet": "# On-call rotation\nOn-call rotates every week on Monday. Primary: Ana, secondary: Bruno. Page through the old PagerDuty account.\n\nRelated: [[Observability]]",
+    "status": "",
+    "stale": true
+   },
+   {
+    "path": "Engineering/On-call 2026.md",
+    "title": "On-call 2026",
+    "start_line": 6,
+    "snippet": "# On-call 2026\nRotation changes every two weeks on Wednesday. Pages go through Opsgenie. The schedule lives in the team calendar.\n\nRelated: [[On-call rotation]], [[Observability]], [[Deploy to production]]",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "Engineering/Observability.md",
+    "title": "Observability",
+    "start_line": 5,
+    "snippet": "# Observability\nLogs go to Loki, metrics to Prometheus, traces through OpenTelemetry to Tempo. Every service exposes /healthz and /metrics.\n\nRelated: [[On-call rotation]]",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "Inbox/Rate limit notes.md",
+    "title": "Rate limit notes",
+    "start_line": 6,
+    "snippet": "# Rate limit notes\nI think the API allows about 100 requests per minute per key before returning 429 errors.\n\nRelated: [[API rate limits]]",
+    "status": "draft",
+    "stale": false
+   }
+  ],
+  "hybrid_trust": [
+   {
+    "path": "Engineering/On-call 2026.md",
+    "title": "On-call 2026",
+    "start_line": 6,
+    "snippet": "# On-call 2026\nRotation changes every two weeks on Wednesday. Pages go through Opsgenie. The schedule lives in the team calendar.\n\nRelated: [[On-call rotation]], [[Observability]], [[Deploy to production]]",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "Engineering/Observability.md",
+    "title": "Observability",
+    "start_line": 5,
+    "snippet": "# Observability\nLogs go to Loki, metrics to Prometheus, traces through OpenTelemetry to Tempo. Every service exposes /healthz and /metrics.\n\nRelated: [[On-call rotation]]",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "Engineering/Secrets.md",
+    "title": "Secrets",
+    "start_line": 5,
+    "snippet": "# Secrets\nSecrets live in the vault service, never in the repository or in environment files committed to git. Rotate keys every 90 days.\n\nRelated: [[Docker images]]",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "AI/Model Context Protocol.md",
+    "title": "Model Context Protocol",
+    "start_line": 5,
+    "snippet": "# Model Context Protocol\nMCP is an open protocol that lets AI assistants call tools and read resources from local or remote servers through JSON-RPC, over stdio or HTTP.\n\nRelated: [[RAG basics]], [[Prompt caching]]",
+    "status": "",
+    "stale": false
+   }
+  ]
+ },
+ {
+  "q": "How many requests per minute does the API allow?",
+  "relevant": [
+   "Engineering/API rate limits.md"
+  ],
+  "avoid": [
+   "Inbox/Rate limit notes.md"
+  ],
+  "vector": [
+   {
+    "path": "Engineering/API rate limits.md",
+    "title": "API rate limits",
+    "start_line": 6,
+    "snippet": "# API rate limits\nThe public API allows 1000 requests per minute per key. Bursts above that get HTTP 429 with a Retry-After header. Internal services are exempt.\n\nRelated: [[Observability]], [[Rate limit notes]]",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "Inbox/Rate limit notes.md",
+    "title": "Rate limit notes",
+    "start_line": 6,
+    "snippet": "# Rate limit notes\nI think the API allows about 100 requests per minute per key before returning 429 errors.\n\nRelated: [[API rate limits]]",
+    "status": "draft",
+    "stale": false
+   },
+   {
+    "path": "AI/Prompt caching.md",
+    "title": "Prompt caching",
+    "start_line": 5,
+    "snippet": "# Prompt caching\nReusing a long, stable prompt prefix across requests cuts latency and cost. Put instructions and documents first and the changing question last.\n\nRelated: [[API rate limits]]",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "AI/Model Context Protocol.md",
+    "title": "Model Context Protocol",
+    "start_line": 5,
+    "snippet": "# Model Context Protocol\nMCP is an open protocol that lets AI assistants call tools and read resources from local or remote servers through JSON-RPC, over stdio or HTTP.\n\nRelated: [[RAG basics]], [[Prompt caching]]",
+    "status": "",
+    "stale": false
+   }
+  ],
+  "hybrid_trust": [
+   {
+    "path": "Engineering/API rate limits.md",
+    "title": "API rate limits",
+    "start_line": 6,
+    "snippet": "# API rate limits\nThe public API allows 1000 requests per minute per key. Bursts above that get HTTP 429 with a Retry-After header. Internal services are exempt.\n\nRelated: [[Observability]], [[Rate limit notes]]",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "AI/Prompt caching.md",
+    "title": "Prompt caching",
+    "start_line": 5,
+    "snippet": "# Prompt caching\nReusing a long, stable prompt prefix across requests cuts latency and cost. Put instructions and documents first and the changing question last.\n\nRelated: [[API rate limits]]",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "Meetings/2026-11-10 Planning.md",
+    "title": "2026-11-10 Planning",
+    "start_line": 5,
+    "snippet": "# Planning 2026-11-10\nDecided to migrate search to hybrid retrieval in Q1 and to sunset the old deploy script. Sam owns the migration.\n\nRelated: [[Deploy to production]], [[Testing strategy]], [[API rate limits]]",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "Life/Sleep.md",
+    "title": "Sleep",
+    "start_line": 5,
+    "snippet": "# Sleep\nSame bedtime every day, no screens 30 minutes before, bedroom cool and dark. Caffeine only before noon.\n\nRelated: [[Running plan]]",
+    "status": "",
+    "stale": false
+   }
+  ]
+ },
+ {
+  "q": "can I commit an API key to the repo",
+  "relevant": [
+   "Engineering/Secrets.md"
+  ],
+  "avoid": [],
+  "vector": [
+   {
+    "path": "Inbox/Rate limit notes.md",
+    "title": "Rate limit notes",
+    "start_line": 6,
+    "snippet": "# Rate limit notes\nI think the API allows about 100 requests per minute per key before returning 429 errors.\n\nRelated: [[API rate limits]]",
+    "status": "draft",
+    "stale": false
+   },
+   {
+    "path": "Engineering/API rate limits.md",
+    "title": "API rate limits",
+    "start_line": 6,
+    "snippet": "# API rate limits\nThe public API allows 1000 requests per minute per key. Bursts above that get HTTP 429 with a Retry-After header. Internal services are exempt.\n\nRelated: [[Observability]], [[Rate limit notes]]",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "AI/Prompt caching.md",
+    "title": "Prompt caching",
+    "start_line": 5,
+    "snippet": "# Prompt caching\nReusing a long, stable prompt prefix across requests cuts latency and cost. Put instructions and documents first and the changing question last.\n\nRelated: [[API rate limits]]",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "Engineering/Secrets.md",
+    "title": "Secrets",
+    "start_line": 5,
+    "snippet": "# Secrets\nSecrets live in the vault service, never in the repository or in environment files committed to git. Rotate keys every 90 days.\n\nRelated: [[Docker images]]",
+    "status": "",
+    "stale": false
+   }
+  ],
+  "hybrid_trust": [
+   {
+    "path": "Engineering/API rate limits.md",
+    "title": "API rate limits",
+    "start_line": 6,
+    "snippet": "# API rate limits\nThe public API allows 1000 requests per minute per key. Bursts above that get HTTP 429 with a Retry-After header. Internal services are exempt.\n\nRelated: [[Observability]], [[Rate limit notes]]",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "Engineering/Secrets.md",
+    "title": "Secrets",
+    "start_line": 5,
+    "snippet": "# Secrets\nSecrets live in the vault service, never in the repository or in environment files committed to git. Rotate keys every 90 days.\n\nRelated: [[Docker images]]",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "AI/Prompt caching.md",
+    "title": "Prompt caching",
+    "start_line": 5,
+    "snippet": "# Prompt caching\nReusing a long, stable prompt prefix across requests cuts latency and cost. Put instructions and documents first and the changing question last.\n\nRelated: [[API rate limits]]",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "Meetings/2026-11-10 Planning.md",
+    "title": "2026-11-10 Planning",
+    "start_line": 5,
+    "snippet": "# Planning 2026-11-10\nDecided to migrate search to hybrid retrieval in Q1 and to sunset the old deploy script. Sam owns the migration.\n\nRelated: [[Deploy to production]], [[Testing strategy]], [[API rate limits]]",
+    "status": "",
+    "stale": false
+   }
+  ]
+ },
+ {
+  "q": "como publicar uma versão nova em produção",
+  "relevant": [
+   "Engineering/Deploy to production.md"
+  ],
+  "avoid": [
+   "Engineering/Deploy to production (2024).md"
+  ],
+  "vector": [
+   {
+    "path": "Engineering/Deploy to production (2024).md",
+    "title": "Deploy to production (2024)",
+    "start_line": 7,
+    "snippet": "# Deploy to production (old)\nSSH into the box, `scp` the tarball, restart the service with systemctl and pray. Rollback by copying the previous tarball back.\n\nRelated: [[Deploy to production]]",
+    "status": "deprecated",
+    "stale": false
+   },
+   {
+    "path": "Engineering/Deploy to production.md",
+    "title": "Deploy to production",
+    "start_line": 6,
+    "snippet": "# Deploy to production\nRun `make release VERSION=x.y.z` from a clean main branch. The pipeline builds the container, runs smoke tests and promotes it with a blue-green switch. Rollback: `make rollback`.\n\nNever deploy on Fridays after 3 pm.\n\nRelated: [[Docker images]], [[Testing strategy]], [[Secrets]], [[On-call rotati",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "Inbox/Backup idea.md",
+    "title": "Backup idea",
+    "start_line": 6,
+    "snippet": "# Backup idea\nMaybe we could stop backing up Postgres since the disks are replicated.\n\nRelated: [[Postgres backups]]",
+    "status": "draft",
+    "stale": false
+   },
+   {
+    "path": "Meetings/2026-11-10 Planning.md",
+    "title": "2026-11-10 Planning",
+    "start_line": 5,
+    "snippet": "# Planning 2026-11-10\nDecided to migrate search to hybrid retrieval in Q1 and to sunset the old deploy script. Sam owns the migration.\n\nRelated: [[Deploy to production]], [[Testing strategy]], [[API rate limits]]",
+    "status": "",
+    "stale": false
+   }
+  ],
+  "hybrid_trust": [
+   {
+    "path": "Engineering/Deploy to production.md",
+    "title": "Deploy to production",
+    "start_line": 6,
+    "snippet": "# Deploy to production\nRun `make release VERSION=x.y.z` from a clean main branch. The pipeline builds the container, runs smoke tests and promotes it with a blue-green switch. Rollback: `make rollback`.\n\nNever deploy on Fridays after 3 pm.\n\nRelated: [[Docker images]], [[Testing strategy]], [[Secrets]], [[On-call rotati",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "Meetings/2026-11-10 Planning.md",
+    "title": "2026-11-10 Planning",
+    "start_line": 5,
+    "snippet": "# Planning 2026-11-10\nDecided to migrate search to hybrid retrieval in Q1 and to sunset the old deploy script. Sam owns the migration.\n\nRelated: [[Deploy to production]], [[Testing strategy]], [[API rate limits]]",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "AI/Prompt caching.md",
+    "title": "Prompt caching",
+    "start_line": 5,
+    "snippet": "# Prompt caching\nReusing a long, stable prompt prefix across requests cuts latency and cost. Put instructions and documents first and the changing question last.\n\nRelated: [[API rate limits]]",
+    "status": "",
+    "stale": false
+   },
+   {
+    "path": "Engineering/Git workflow.md",
+    "title": "Git workflow",
+    "start_line": 5,
+    "snippet": "# Git workflow\nShort-lived branches, squash merge into main, conventional commit messages. Rebase on main before opening the pull request.\n\nRelated: [[Testing strategy]], [[Deploy to production]]",
+    "status": "",
+    "stale": false
+   }
+  ]
+ }
+]

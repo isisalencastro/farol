@@ -5,6 +5,8 @@
 and meaning at once, weights every result by how much the note can be trusted, and serves it all to AI agents over
 [MCP](https://modelcontextprotocol.io) with provenance. Everything runs on your machine.
 
+**[See it compared with plain vector search](https://farol-isisalencastro.vercel.app)** · [em português](https://farol-isisalencastro.vercel.app/pt)
+
 > Status: early version. The engine, the CLI and the MCP server are tested on Linux, Windows and macOS on every push. The
 > desktop app (Tauri, in [`app/`](app)) is at 0.1.0. The [build plan](docs/plano-sdlc.md) is in Portuguese.
 

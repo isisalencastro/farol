@@ -63,7 +63,7 @@ const beam = (() => {
   const still = $('.still');
   if (calm) still.remove();
   else still.onclick = () => { on = !on; still.textContent = on ? t.pause : t.play; if (on) run(); };
-  run();
+  place(); run();
 })();
 
 /* Video: plays by itself, muted, the first time it is mostly in view. */
@@ -80,7 +80,7 @@ new IntersectionObserver(([e], o) => { if (e.isIntersecting) { traps.classList.a
 /* Ranking: recorded results of `farol search` on the example vault. The same list moves from one order to the other. */
 const data = await (await fetch('demo-data.json')).json();
 const chips = $('#chips'), list = $('.ranking'), sw = $('.switch'), rows = new Map();
-let item, timer;
+let item, timer, touched = false;
 const body = (s) => s.split('\n').slice(1).join(' ').replace(/Related:.*/s, '').replace(/`/g, '').trim();
 
 function row(h) {
@@ -116,7 +116,7 @@ function ask(n, auto = true) {
   order('vector');
   if (auto) timer = setTimeout(() => order('farol'), 2200);
 }
-data.forEach((d, n) => { const b = el('button', '', d.q); b.type = 'button'; b.onclick = () => ask(n); chips.append(b); });
-sw.onclick = (e) => { const b = e.target.closest('button'); if (b) { clearTimeout(timer); order(b.value); } };
+data.forEach((d, n) => { const b = el('button', '', d.q); b.type = 'button'; b.onclick = () => { touched = true; ask(n); }; chips.append(b); });
+sw.onclick = (e) => { const b = e.target.closest('button'); if (b) { touched = true; clearTimeout(timer); order(b.value); } };
 ask(0, false);
-new IntersectionObserver(([e], o) => { if (e.isIntersecting) { ask(0); o.disconnect(); } }, { threshold: 0.7 }).observe(list);
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { if (!touched) ask(0); o.disconnect(); } }, { threshold: 0.7 }).observe(list);

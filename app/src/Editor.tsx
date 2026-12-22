@@ -4,10 +4,21 @@ import { useEffect, useRef, useState } from "react";
 import { EditorView, basicSetup } from "codemirror";
 import { markdown } from "@codemirror/lang-markdown";
 import { languages } from "@codemirror/language-data";
+import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import { tags } from "@lezer/highlight";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
 import { api } from "./api";
 import { splitFrontMatter, title, wikilinksToMarkdown } from "./notes";
+
+// Black and white: weight, slant and grey tell the syntax apart, in both themes.
+const ink = HighlightStyle.define([
+  { tag: [tags.heading, tags.strong, tags.keyword], fontWeight: "700" },
+  { tag: tags.emphasis, fontStyle: "italic" },
+  { tag: tags.strikethrough, textDecoration: "line-through" },
+  { tag: [tags.link, tags.url], textDecoration: "underline" },
+  { tag: [tags.meta, tags.comment, tags.processingInstruction, tags.quote], color: "var(--muted)" },
+]);
 
 export function Editor({ path, notes, open, create, onSaved }: {
   path: string;
@@ -55,6 +66,7 @@ export function Editor({ path, notes, open, create, onSaved }: {
       extensions: [
         basicSetup,
         markdown({ codeLanguages: languages }),
+        syntaxHighlighting(ink),
         EditorView.lineWrapping,
         EditorView.updateListener.of((u) => {
           if (!u.docChanged) return;

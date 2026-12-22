@@ -1,7 +1,7 @@
-// Farol: a rail of icons on the dark frame, and the "stone" (the rounded panel) holding the notes list and the main
-// view. Home is the map of the vault (the link graph); a note opens with its knowledge card and its own small map.
+// Farol: a black rail of icons, then the notes list and the main view. Home is the map of the vault (the link graph); a note opens with its knowledge card and its own small map.
 // Back/forward like a browser (Alt+arrows, mouse side buttons). Search on Ctrl/Cmd K, new note on Ctrl/Cmd N.
-// Same visual language as the author's RING (Engaste).
+// Same visual language as the site (../site): black, white and Outfit; the beam points at the note in focus, and notes
+// that no longer hold are crossed out.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { open as pickFolder } from "@tauri-apps/plugin-dialog";
@@ -50,11 +50,10 @@ function Icon({ name, size = 20 }: { name: keyof typeof paths; size?: number }) 
 
 function Mark({ size = 26 }: { size?: number }) {
   return (
-    <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
-      <path d="M12.5 27 14 12h4l1.5 15z" fill="currentColor" />
-      <path d="M13 8.5h6v3h-6zM14.5 6h3l1 2.5h-5z" fill="currentColor" />
-      <path d="M19.5 9.5 29 5.5v8z" fill="currentColor" opacity=".35" />
-      <path d="M9 27h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+    <svg viewBox="8 6 52 52" width={size} height={size} aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M26 52l3-28h6l3 28M22 52h20M28 24v-7h8v7M42 18l10-4M42 23l10 4" />
+      </g>
     </svg>
   );
 }
@@ -155,10 +154,10 @@ export default function App() {
   if (!vault)
     return (
       <main className="welcome">
+        <i className="beam" aria-hidden="true" />
         <div className="welcome-card">
-          <span className="logo-tile big"><Mark size={40} /></span>
-          <h1>Farol</h1>
-          <p className="lead">Your notes, trusted by your AI.</p>
+          <p className="brand"><Mark size={34} /> Farol</p>
+          <h1><span><span>Your notes,</span></span> <span><span>trusted by your AI.</span></span></h1>
           <ul className="welcome-points">
             <li><strong>Hybrid search.</strong> Words and meaning, on this computer.</li>
             <li><strong>Knows what to trust.</strong> Every note says who wrote it and who reviewed it.</li>
@@ -238,9 +237,9 @@ export default function App() {
               <p className="muted lead-sm">Open a proposal, fix it if needed and mark it reviewed. Until then search trusts it less.</p>
               {queue.length ? (
                 <ul className="cards">
-                  {queue.map((n, i) => (
+                  {queue.map((n) => (
                     <li key={n.path}>
-                      <button className={`card ${i % 2 ? "" : "tinted"}`} onClick={() => openNote(n.path)}>
+                      <button className="card" onClick={() => openNote(n.path)}>
                         <strong>{title(n.path)}</strong>
                         <span className="muted small">{n.path}</span>
                       </button>
@@ -331,7 +330,7 @@ function Peek({ path, graph, open, select }: { path: string; graph: GraphData; o
       )}
       <span className="eyebrow">Connected to {near.length}</span>
       {near.length ? (
-        <div className="chips">{near.map((n) => <button key={n.path} className="chip" onClick={() => select(n.path)}><i className={`dot ${n.trust}`} /> {title(n.path)}</button>)}</div>
+        <div className="chips">{near.map((n) => <button key={n.path} className={n.status === "deprecated" ? "chip old" : "chip"} onClick={() => select(n.path)}><i className={`dot ${n.trust}`} /> {title(n.path)}</button>)}</div>
       ) : (
         <p className="muted small">Nothing yet.</p>
       )}
@@ -366,9 +365,9 @@ function Agent({ vault, close }: { vault: VaultInfo; close: () => void }) {
 function Leaf({ path, current, open, notes }: { path: string; current: string; open: (p: string) => void; notes: NoteItem[] }) {
   const n = notes.find((x) => x.path === path);
   return (
-    <button className={`leaf ${current === path ? "on" : ""}`} onClick={() => open(path)} aria-current={current === path ? "page" : undefined}>
+    <button className={`leaf ${current === path ? "on" : ""} ${n?.status === "deprecated" ? "old" : ""}`} onClick={() => open(path)} aria-current={current === path ? "page" : undefined}>
       <i className={`dot ${n?.trust ?? "none"}`} title={trustLabel[n?.trust ?? "none"]} />
-      {title(path)}
+      <span>{title(path)}</span>
     </button>
   );
 }
@@ -397,13 +396,14 @@ function Inspector({ path, graph, open, onChange }: { path: string; graph: Graph
   useEffect(() => void load(), [load]);
   if (!meta) return <aside className="inspector" />;
   const o = meta.okf;
+  const chip = (p: string) => (graph.nodes.find((n) => n.path === p)?.status === "deprecated" ? "chip old" : "chip");
   const needsReview = meta.trust !== "human" || meta.stale;
   return (
     <aside className="inspector">
       <div className={`card trust ${meta.trust}`}>
         <span className="eyebrow">Trust</span>
-        <strong className="trust-label">{meta.stale ? "Needs a new look" : trustLabel[meta.trust]}</strong>
-        <span className="small">{o.status || "stable"}{meta.stale && " · past its review date"}</span>
+        <strong className="trust-label"><i className={`dot ${meta.trust}`} /> {meta.stale ? "Needs a new look" : trustLabel[meta.trust]}</strong>
+        {meta.stale && <span className="small">Past its review date</span>}
         {needsReview && (
           <button className="action block" onClick={async () => { await api.verify(path); await load(); onChange(); }}>
             I reviewed this
@@ -412,7 +412,8 @@ function Inspector({ path, graph, open, onChange }: { path: string; graph: Graph
       </div>
       <div className="card">
         <dl>
-          <dt>Type</dt><dd>{o.type || "—"}</dd>
+          <dt>Type</dt><dd>{o.type || "None"}</dd>
+          <dt>Status</dt><dd>{o.status || "stable"}</dd>
           {o.generated_by && (<><dt>Written by</dt><dd>{o.generated_by}</dd></>)}
           {o.generated_at && (<><dt>On</dt><dd>{o.generated_at}</dd></>)}
           {o.tags.length > 0 && (<><dt>Tags</dt><dd>{o.tags.join(", ")}</dd></>)}
@@ -427,9 +428,9 @@ function Inspector({ path, graph, open, onChange }: { path: string; graph: Graph
       )}
       <div className="card">
         <span className="eyebrow">Links</span>
-        {meta.links.length ? <div className="chips">{meta.links.map((l) => <button key={l} className="chip" onClick={() => open(l)}>{title(l)}</button>)}</div> : <p className="muted small">None</p>}
+        {meta.links.length ? <div className="chips">{meta.links.map((l) => <button key={l} className={chip(l)} onClick={() => open(l)}>{title(l)}</button>)}</div> : <p className="muted small">None</p>}
         <span className="eyebrow">Mentioned in</span>
-        {meta.backlinks.length ? <div className="chips">{meta.backlinks.map((l) => <button key={l} className="chip" onClick={() => open(l)}>{title(l)}</button>)}</div> : <p className="muted small">None</p>}
+        {meta.backlinks.length ? <div className="chips">{meta.backlinks.map((l) => <button key={l} className={chip(l)} onClick={() => open(l)}>{title(l)}</button>)}</div> : <p className="muted small">None</p>}
       </div>
     </aside>
   );
@@ -470,14 +471,14 @@ function Palette({ close, open }: { close: () => void; open: (p: string) => void
             <li key={h.path} className={i === sel ? "on" : ""} onMouseEnter={() => setSel(i)} onClick={() => open(h.path)}>
               <div className="hit-head">
                 <i className={`dot ${h.trust}`} title={trustLabel[h.trust]} />
-                <strong>{h.title}</strong>
+                <strong className={h.stale || h.status === "deprecated" ? "old" : undefined}>{h.title}</strong>
                 {h.heading && <span className="muted"> › {h.heading}</span>}
               </div>
               <p className="snippet">{h.snippet.replace(/(^|\s)#{1,6}\s/g, "$1")}</p>
               <div className="why">
                 {h.why.words_rank && <span className="tag">words</span>}
                 {h.why.vector_rank && <span className="tag">meaning</span>}
-                {h.status && h.status !== "stable" && <span className="tag">{h.status}</span>}
+                {h.status && h.status !== "stable" && <span className="tag warn">{h.status}</span>}
                 {h.stale && <span className="tag warn">stale</span>}
                 <span className="muted small">{h.path}:{h.start_line}</span>
               </div>

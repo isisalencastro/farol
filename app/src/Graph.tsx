@@ -10,10 +10,9 @@ type P = { x: number; y: number; vx: number; vy: number };
 type T = { k: number; x: number; y: number };
 
 // The home layout and camera survive leaving and coming back, so the map does not reshuffle under the person.
-const kept = { pos: new Map<string, P>(), cam: null as T | null };
+const kept = { pos: new Map<string, P>(), cam: null as T | null, beam: -2.9 };
 
-const color = (n: NoteItem, css: CSSStyleDeclaration) =>
-  css.getPropertyValue(n.trust === "human" ? "--trust-human" : n.trust === "machine" ? "--trust-machine" : "--trust-none");
+const REST = -Math.PI / 2, WIDTH = 0.17;
 
 /** Notes linked to `path` (either direction), plus `path`. */
 export function neighborhood(data: GraphData, path: string): GraphData {
@@ -125,6 +124,7 @@ export function Graph({ data, open, selected, onSelect, compact = false }: {
     };
 
     let queued = 0;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
     const draw = () => {
       cancelAnimationFrame(queued);
       queued = 0;
@@ -136,37 +136,70 @@ export function Graph({ data, open, selected, onSelect, compact = false }: {
         for (const [a, b] of data.edges) if (a === focus) near.add(b); else if (b === focus) near.add(a);
       }
       ctx.clearRect(0, 0, c.width, c.height);
-      const line = css.getPropertyValue("--line"), accent = css.getPropertyValue("--accent");
+      const line = css.getPropertyValue("--line"), ink = css.getPropertyValue("--text"), paper = css.getPropertyValue("--stone");
+      // The lighthouse stands below the map and turns to the note in focus. It moves only when the focus does.
+      let turning = false;
+      if (!compact) {
+        const ox = c.width / 2, oy = c.height + 40 * dpr, far = Math.hypot(c.width, c.height), beam = css.getPropertyValue("--beam");
+        const F = focus && pos.has(focus) ? screen(pos.get(focus)!) : null;
+        const goal = F ? Math.atan2(F.y - oy, F.x - ox) : REST;
+        turning = !calm.matches && Math.abs(goal - kept.beam) > 0.002;
+        kept.beam = turning ? kept.beam + (goal - kept.beam) * 0.12 : goal;
+        const light = ctx.createRadialGradient(ox, oy, 0, ox, oy, far);
+        light.addColorStop(0, `rgb(${beam} / .34)`); light.addColorStop(0.5, `rgb(${beam} / .12)`); light.addColorStop(1, `rgb(${beam} / .02)`);
+        ctx.globalAlpha = 1; ctx.fillStyle = light;
+        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.arc(ox, oy, far, kept.beam - WIDTH, kept.beam + WIDTH); ctx.fill();
+      }
       for (const [s, t] of data.edges) {
         const a = pos.get(s), b = pos.get(t);
         if (!a || !b) continue;
         const lit = focus && (s === focus || t === focus);
-        ctx.strokeStyle = lit ? accent : line;
+        ctx.strokeStyle = lit ? ink : line;
         ctx.globalAlpha = focus && !lit ? 0.35 : 1;
         ctx.lineWidth = (lit ? 1.6 : 1) * dpr;
         const A = screen(a), B = screen(b);
         ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
       }
-      const size = (compact ? 11 : 12) * dpr;
-      for (const n of data.nodes) {
+      const size = (compact ? 12 : 13.5) * dpr;
+      const labels: (() => void)[] = [], taken: [number, number, number][] = [];
+      // The note in focus first, then the most linked: they keep their names when two would overlap.
+      const rank = (n: NoteItem) => (n.path === focus ? 1e6 : near.has(n.path) ? 1e3 : 0) + (degree.get(n.path) ?? 0);
+      for (const n of [...data.nodes].sort((a, b) => rank(b) - rank(a))) {
         const p = pos.get(n.path)!, S = screen(p), r = radius(n.path);
         const dim = focus && !near.has(n.path);
         ctx.globalAlpha = dim ? 0.22 : 1;
-        ctx.fillStyle = color(n, css);
-        ctx.beginPath(); ctx.arc(S.x, S.y, r, 0, Math.PI * 2); ctx.fill();
-        if (n.trust === "none") { ctx.strokeStyle = css.getPropertyValue("--muted"); ctx.lineWidth = dpr; ctx.stroke(); }
+        // Trust by shape: full = reviewed by a person, half = checked by a machine, dashed ring = nobody checked.
+        ctx.fillStyle = n.trust === "human" ? ink : paper; ctx.strokeStyle = ink; ctx.lineWidth = 1.5 * dpr;
+        ctx.setLineDash(n.trust === "none" ? [3 * dpr, 2.5 * dpr] : []);
+        ctx.beginPath(); ctx.arc(S.x, S.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.setLineDash([]);
+        if (n.trust === "machine") { ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(S.x, S.y, r, Math.PI / 2, Math.PI * 1.5); ctx.fill(); }
         if (n.path === selected) {
-          ctx.strokeStyle = accent; ctx.lineWidth = 2.5 * dpr;
+          ctx.strokeStyle = ink; ctx.lineWidth = 2.5 * dpr;
           ctx.beginPath(); ctx.arc(S.x, S.y, r + 4 * dpr, 0, Math.PI * 2); ctx.stroke();
         }
         const named = compact || near.has(n.path) || cam.current.k > 1.5 || (degree.get(n.path) ?? 0) >= hubs;
         if (!named) continue;
         const strong = n.path === focus;
-        ctx.font = `${strong ? 650 : 500} ${size}px ${css.getPropertyValue("--font")}`;
-        ctx.fillStyle = css.getPropertyValue(strong || near.has(n.path) ? "--text" : "--muted");
-        ctx.fillText(title(n.path), S.x + r + 5 * dpr, S.y + size / 3);
+        ctx.font = `${strong ? 700 : 500} ${size}px ${css.getPropertyValue("--font")}`;
+        const name = title(n.path), w = ctx.measureText(name).width, right = S.x + r + 5 * dpr;
+        // On the small map, a name that would leave the card goes to the left of its dot, or hides when it is crowded.
+        const left = Math.max(0, S.x - r - 5 * dpr - w), flip = compact && right + w > c.width;
+        if (flip && !strong && data.nodes.length > 4) continue;
+        const x = flip ? left : right;
+        if (taken.some(([a, b, y]) => Math.abs(y - S.y) < size * 1.1 && a < x + w && x < b)) continue;
+        taken.push([x, x + w, S.y]);
+        const font = ctx.font, alpha = ctx.globalAlpha, fill = strong || near.has(n.path) ? ink : css.getPropertyValue("--muted");
+        labels.push(() => {
+          ctx.font = font; ctx.fillStyle = fill; ctx.strokeStyle = paper; ctx.lineWidth = 3 * dpr; ctx.lineJoin = "round";
+          ctx.globalAlpha = alpha;
+          ctx.strokeText(name, x, S.y + size / 3); ctx.fillText(name, x, S.y + size / 3);
+          if (n.status === "deprecated") ctx.fillRect(x, S.y - dpr / 2, w, 1.5 * dpr);
+        });
       }
+      labels.forEach((draw) => draw());
       ctx.globalAlpha = 1;
+      if (turning) later();
     };
     // Wheel and pointer moves come faster than the screen refreshes: paint once per frame.
     const later = () => { if (!queued) queued = requestAnimationFrame(draw); };
@@ -256,6 +289,7 @@ export function Graph({ data, open, selected, onSelect, compact = false }: {
     c.addEventListener("dblclick", dbl);
     c.addEventListener("wheel", wheel, { passive: false });
     const theme = new MutationObserver(draw);
+    document.fonts.ready.then(later);
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     return () => {
       cancelAnimationFrame(queued);

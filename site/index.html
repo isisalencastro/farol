@@ -19,43 +19,50 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <strong>Farol</strong>
-    <nav><a href="pt.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="https://github.com/isisalencastro/farol">GitHub</a></nav>
-  </header>
   <main>
-    <section class="hero">
-      <h1>Your notes,<br>trusted by your AI.</h1>
-      <div>
-        <p>Local search for Markdown notes. It knows which ones are outdated or unreviewed, and hands the right one to your AI agent, with its source.</p>
-        <p class="links"><a class="button full" href="#demo">Compare the results</a><a class="button" href="https://github.com/isisalencastro/farol">See the code</a></p>
+    <section class="hero night">
+      <canvas aria-hidden="true" data-notes="[[&quot;Deploy to production (2024)&quot;, 1], [&quot;Deploy to production&quot;, 0], [&quot;On-call rotation&quot;, 1], [&quot;API rate limits&quot;, 0], [&quot;Rate limit notes&quot;, 1], [&quot;On-call 2026&quot;, 0], [&quot;Postgres backups&quot;, 0], [&quot;Backup idea&quot;, 1], [&quot;Secrets&quot;, 0], [&quot;Git workflow&quot;, 0], [&quot;Observability&quot;, 0], [&quot;Docker images&quot;, 0], [&quot;Testing strategy&quot;, 0], [&quot;Prompt caching&quot;, 0], [&quot;RAG basics&quot;, 0], [&quot;Embeddings&quot;, 0], [&quot;Hybrid search&quot;, 0], [&quot;Model Context Protocol&quot;, 0], [&quot;Evaluating retrieval&quot;, 0], [&quot;Incident review&quot;, 0]]"></canvas>
+      <header>
+        <strong>Farol</strong>
+        <nav><a href="pt.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="https://github.com/isisalencastro/farol">GitHub</a></nav>
+      </header>
+      <button type="button" class="still">Pause animation</button>
+      <div class="pitch">
+        <h1><span><span>Your notes,</span></span><span><span>trusted by your AI.</span></span></h1>
+        <div>
+          <p>Local search for Markdown notes. It knows which ones are outdated or unreviewed, and hands the right one to your AI agent, with its source.</p>
+          <p class="links"><a class="button full" href="#video">Watch the demo</a><a class="button" href="https://github.com/isisalencastro/farol">See the code</a></p>
+        </div>
       </div>
+    </section>
+    <section class="film night" id="video">
+      <h2>See it working</h2>
+      <video src="demo-en.mp4" poster="demo-en.jpg" controls muted playsinline preload="metadata" width="1920" height="1080" aria-label="Demo video: the list of results reorders so the reviewed note comes first, then the app shows the map of notes, a search, and a person approving a note proposed by an agent."></video>
+      <p class="note">The app’s real interface and the real engine, running on the example vault from the repository. The notes are invented. The interface was recorded in a browser. No sound.</p>
     </section>
     <section id="demo">
       <h2>Same question, two rankings</h2>
-      <p class="intro">Vector search, the usual way to give notes to an AI, finds the text that sounds right. Farol also looks at whether the note is still valid and who reviewed it. Pick a question.</p>
+      <p class="intro">Vector search, the usual way to give notes to an AI, finds the text that sounds right. Farol also looks at whether the note is still valid and who reviewed it. Pick a question and watch the list change.</p>
       <div class="chips" id="chips"></div>
-      <div class="cols">
-        <div><h3>Vector search <span>meaning only</span></h3><ol id="vector"></ol></div>
-        <div><h3>Farol <span>words + meaning + trust</span></h3><ol id="farol"></ol></div>
-      </div>
-      <p class="verdict" id="verdict" aria-live="polite"></p>
+      <div class="switch" data-mode="vector"><button type="button" value="vector" aria-pressed="true">Vector search</button><button type="button" value="farol" aria-pressed="false">Farol</button></div>
+      <ol class="ranking"></ol>
+      <p class="verdict" aria-live="polite"></p>
       <p class="note">Recorded output of the real engine on the example vault in the repository, first three results. The notes are invented.</p>
     </section>
     <section>
-      <h2>The numbers</h2>
-      <p class="intro">29 notes and 34 questions in English and Portuguese. Nine of them have a trap: an outdated, deprecated or unreviewed note that contradicts the answer. The trap rate is how often that note ranks above the right one.</p>
-      <div class="scroll" tabindex="0"><table>
-        <thead><tr><th scope="col">Search</th><th scope="col">Right note in the top 5</th><th scope="col">Trap rate</th></tr></thead>
-        <tbody><tr><th scope="row">Words (BM25)</th><td>79.4%</td><td>22.2%</td></tr><tr><th scope="row">Vector</th><td>97.1%</td><td>55.6%</td></tr><tr><th scope="row">Hybrid</th><td>97.1%</td><td>55.6%</td></tr><tr><th scope="row">Hybrid + trust (Farol)</th><td>97.1%</td><td>0.0%</td></tr></tbody>
-      </table></div>
+      <h2>Nine traps. Farol fell for none.</h2>
+      <p class="intro">29 notes and 34 questions in English and Portuguese. Nine of them have a trap: an outdated, deprecated or unreviewed note that contradicts the answer. A filled sheet is a trap where that note ranked above the right one.</p>
+      <table class="traps">
+        <thead><tr><th scope="col">Search</th><th scope="col">Traps it fell for</th><td></td><th scope="col">Right note in the top 5</th></tr></thead>
+        <tbody><tr><th scope="row">Words (BM25)</th><td><div class="sheets" aria-hidden="true"><i style="--i:0" class=fell></i><i style="--i:1" class=fell></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i></div></td><td class="n">2 of 9</td><td class="top" data-label="Right note in the top 5">79.4%</td></tr><tr><th scope="row">Vector</th><td><div class="sheets" aria-hidden="true"><i style="--i:0" class=fell></i><i style="--i:1" class=fell></i><i style="--i:2" class=fell></i><i style="--i:3" class=fell></i><i style="--i:4" class=fell></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i></div></td><td class="n">5 of 9</td><td class="top" data-label="Right note in the top 5">97.1%</td></tr><tr><th scope="row">Hybrid</th><td><div class="sheets" aria-hidden="true"><i style="--i:0" class=fell></i><i style="--i:1" class=fell></i><i style="--i:2" class=fell></i><i style="--i:3" class=fell></i><i style="--i:4" class=fell></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i></div></td><td class="n">5 of 9</td><td class="top" data-label="Right note in the top 5">97.1%</td></tr><tr class=farol-row><th scope="row">Hybrid + trust (Farol)</th><td><div class="sheets" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i></div></td><td class="n">0 of 9</td><td class="top" data-label="Right note in the top 5">97.1%</td></tr></tbody>
+      </table>
       <p class="note">The set is small and I wrote it myself, so expect different numbers on your notes. The command <code>farol eval</code> measures them.</p>
     </section>
     <section>
       <h2>What each part does</h2>
       <dl><div><dt>Search</dt><dd>Looks for words and meaning at once, then weighs each result by the trust of the note.</dd></div><div><dt>Source</dt><dd>Every result carries the file and the line it came from.</dd></div><div><dt>Trust</dt><dd>Deprecated and expired notes weigh less. Notes reviewed by a person weigh more.</dd></div><div><dt>MCP server</dt><dd>Claude Code, Cursor and other agents search and read your notes through MCP, the protocol that connects AI to tools.</dd></div><div><dt>Evaluation</dt><dd>A command that measures the search with your own questions.</dd></div></dl>
     </section>
-    <section class="dark">
+    <section class="night split">
       <h2>An agent can suggest. Only a person approves.</h2>
       <ul><li>Notes proposed by an agent are saved as drafts, signed by the agent.</li><li>The search runs on your machine. If you connect an AI agent, the excerpts it reads go to that agent’s provider.</li><li>Your notes stay as Markdown files that open in Obsidian. The index lives in a folder next to them.</li><li>Written in Rust with SQLite, under the MIT license.</li></ul>
     </section>
@@ -69,7 +76,7 @@ claude mcp add farol -- farol mcp ~/notes</code></pre>
     </section>
   </main>
   <footer><p>Made by <strong>Isis Alencastro</strong>. <a href="https://isisalencastro.site/">See my other projects</a></p></footer>
-  <script type="application/json" id="texts">{"right": "Right note", "misleading": "Misleading", "deprecated": "deprecated", "stale": "out of date", "draft": "unreviewed draft", "fooled": "Vector search puts a misleading note above the right one. Farol puts the right one first.", "both": "Both get this one right: the right note comes first.", "second": "Farol is not perfect: here the right note comes second."}</script>
+  <script type="application/json" id="texts">{"right": "right note", "deprecated": "deprecated", "stale": "out of date", "draft": "unreviewed draft", "pause": "Pause animation", "play": "Play animation", "fooled": "A misleading note is above the right one.", "first": "The right note comes first.", "second": "The right note comes second, and no misleading note is above it.", "missed": "The right note is not in the first three."}</script>
   <script type="module" src="demo.js"></script>
 </body>
 </html>

@@ -19,43 +19,50 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <strong>Farol</strong>
-    <nav><a href="./" hreflang="en" lang="en">English</a><a href="https://github.com/isisalencastro/farol">GitHub</a></nav>
-  </header>
   <main>
-    <section class="hero">
-      <h1>A nota certa<br>para a sua IA.</h1>
-      <div>
-        <p>Busca local para notas em Markdown. Ela sabe quais estão vencidas ou sem revisão e entrega a certa para o seu agente de IA, com a origem.</p>
-        <p class="links"><a class="button full" href="#demo">Comparar os resultados</a><a class="button" href="https://github.com/isisalencastro/farol">Ver o código</a></p>
+    <section class="hero night">
+      <canvas aria-hidden="true" data-notes="[[&quot;Deploy to production (2024)&quot;, 1], [&quot;Deploy to production&quot;, 0], [&quot;On-call rotation&quot;, 1], [&quot;API rate limits&quot;, 0], [&quot;Rate limit notes&quot;, 1], [&quot;On-call 2026&quot;, 0], [&quot;Postgres backups&quot;, 0], [&quot;Backup idea&quot;, 1], [&quot;Secrets&quot;, 0], [&quot;Git workflow&quot;, 0], [&quot;Observability&quot;, 0], [&quot;Docker images&quot;, 0], [&quot;Testing strategy&quot;, 0], [&quot;Prompt caching&quot;, 0], [&quot;RAG basics&quot;, 0], [&quot;Embeddings&quot;, 0], [&quot;Hybrid search&quot;, 0], [&quot;Model Context Protocol&quot;, 0], [&quot;Evaluating retrieval&quot;, 0], [&quot;Incident review&quot;, 0]]"></canvas>
+      <header>
+        <strong>Farol</strong>
+        <nav><a href="./" hreflang="en" lang="en">English</a><a href="https://github.com/isisalencastro/farol">GitHub</a></nav>
+      </header>
+      <button type="button" class="still">Pausar animação</button>
+      <div class="pitch">
+        <h1><span><span>A nota certa</span></span><span><span>para a sua IA.</span></span></h1>
+        <div>
+          <p>Busca local para notas em Markdown. Ela sabe quais estão vencidas ou sem revisão e entrega a certa para o seu agente de IA, com a origem.</p>
+          <p class="links"><a class="button full" href="#video">Ver o vídeo</a><a class="button" href="https://github.com/isisalencastro/farol">Ver o código</a></p>
+        </div>
       </div>
+    </section>
+    <section class="film night" id="video">
+      <h2>Veja funcionando</h2>
+      <video src="demo-pt.mp4" poster="demo-pt.jpg" controls muted playsinline preload="metadata" width="1920" height="1080" aria-label="Vídeo de demonstração: a lista de resultados muda de ordem e a nota revisada passa para o primeiro lugar. Depois o app mostra o mapa de notas, uma busca e uma pessoa aprovando a nota sugerida por um agente."></video>
+      <p class="note">A interface real do app e o motor real, rodando nas notas de exemplo do repositório. As notas são inventadas e estão em inglês. A interface foi gravada em um navegador. Sem som.</p>
     </section>
     <section id="demo">
       <h2>A mesma pergunta, duas ordens</h2>
-      <p class="intro">A busca vetorial, o jeito comum de dar notas a uma IA, acha o texto que parece certo. O Farol também olha se a nota ainda vale e quem revisou. Escolha uma pergunta.</p>
+      <p class="intro">A busca vetorial, o jeito comum de dar notas a uma IA, acha o texto que parece certo. O Farol também olha se a nota ainda vale e quem revisou. Escolha uma pergunta e veja a lista mudar.</p>
       <div class="chips" id="chips"></div>
-      <div class="cols">
-        <div><h3>Busca vetorial <span>só sentido</span></h3><ol id="vector"></ol></div>
-        <div><h3>Farol <span>palavras + sentido + confiança</span></h3><ol id="farol"></ol></div>
-      </div>
-      <p class="verdict" id="verdict" aria-live="polite"></p>
+      <div class="switch" data-mode="vector"><button type="button" value="vector" aria-pressed="true">Busca vetorial</button><button type="button" value="farol" aria-pressed="false">Farol</button></div>
+      <ol class="ranking"></ol>
+      <p class="verdict" aria-live="polite"></p>
       <p class="note">Saída gravada do motor real nas notas de exemplo do repositório, três primeiros resultados. As notas são inventadas e estão em inglês.</p>
     </section>
     <section>
-      <h2>Os números</h2>
-      <p class="intro">29 notas e 34 perguntas em inglês e português. Nove têm uma armadilha: uma nota vencida, descontinuada ou sem revisão que contradiz a resposta. A taxa de armadilha é a frequência com que essa nota fica acima da certa.</p>
-      <div class="scroll" tabindex="0"><table>
-        <thead><tr><th scope="col">Busca</th><th scope="col">Nota certa entre as 5 primeiras</th><th scope="col">Taxa de armadilha</th></tr></thead>
-        <tbody><tr><th scope="row">Palavras (BM25)</th><td>79,4%</td><td>22,2%</td></tr><tr><th scope="row">Vetorial</th><td>97,1%</td><td>55,6%</td></tr><tr><th scope="row">Híbrida</th><td>97,1%</td><td>55,6%</td></tr><tr><th scope="row">Híbrida + confiança (Farol)</th><td>97,1%</td><td>0,0%</td></tr></tbody>
-      </table></div>
+      <h2>Nove armadilhas. O Farol não caiu em nenhuma.</h2>
+      <p class="intro">29 notas e 34 perguntas em inglês e português. Nove têm uma armadilha: uma nota vencida, descontinuada ou sem revisão que contradiz a resposta. Folha preenchida é armadilha em que essa nota ficou acima da certa.</p>
+      <table class="traps">
+        <thead><tr><th scope="col">Busca</th><th scope="col">Armadilhas em que caiu</th><td></td><th scope="col">Nota certa entre as 5 primeiras</th></tr></thead>
+        <tbody><tr><th scope="row">Palavras (BM25)</th><td><div class="sheets" aria-hidden="true"><i style="--i:0" class=fell></i><i style="--i:1" class=fell></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i></div></td><td class="n">2 de 9</td><td class="top" data-label="Nota certa entre as 5 primeiras">79,4%</td></tr><tr><th scope="row">Vetorial</th><td><div class="sheets" aria-hidden="true"><i style="--i:0" class=fell></i><i style="--i:1" class=fell></i><i style="--i:2" class=fell></i><i style="--i:3" class=fell></i><i style="--i:4" class=fell></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i></div></td><td class="n">5 de 9</td><td class="top" data-label="Nota certa entre as 5 primeiras">97,1%</td></tr><tr><th scope="row">Híbrida</th><td><div class="sheets" aria-hidden="true"><i style="--i:0" class=fell></i><i style="--i:1" class=fell></i><i style="--i:2" class=fell></i><i style="--i:3" class=fell></i><i style="--i:4" class=fell></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i></div></td><td class="n">5 de 9</td><td class="top" data-label="Nota certa entre as 5 primeiras">97,1%</td></tr><tr class=farol-row><th scope="row">Híbrida + confiança (Farol)</th><td><div class="sheets" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i></div></td><td class="n">0 de 9</td><td class="top" data-label="Nota certa entre as 5 primeiras">97,1%</td></tr></tbody>
+      </table>
       <p class="note">O conjunto é pequeno e fui eu que escrevi, então espere números diferentes nas suas notas. O comando <code>farol eval</code> mede.</p>
     </section>
     <section>
       <h2>O que cada parte faz</h2>
       <dl><div><dt>Busca</dt><dd>Procura por palavras e por sentido ao mesmo tempo e pesa cada resultado pela confiança da nota.</dd></div><div><dt>Origem</dt><dd>Todo resultado traz o arquivo e a linha de onde saiu.</dd></div><div><dt>Confiança</dt><dd>Notas descontinuadas e vencidas pesam menos. Notas revisadas por uma pessoa pesam mais.</dd></div><div><dt>Servidor MCP</dt><dd>Claude Code, Cursor e outros agentes buscam e leem suas notas pelo MCP, o protocolo que liga a IA a ferramentas.</dd></div><div><dt>Avaliação</dt><dd>Um comando que mede a busca com as suas próprias perguntas.</dd></div></dl>
     </section>
-    <section class="dark">
+    <section class="night split">
       <h2>O agente sugere. Só uma pessoa aprova.</h2>
       <ul><li>Notas propostas por um agente entram como rascunho, assinadas por ele.</li><li>A busca roda na sua máquina. Se você ligar um agente de IA, os trechos que ele lê vão para o provedor desse agente.</li><li>Suas notas continuam em arquivos Markdown que abrem no Obsidian. O índice fica em uma pasta ao lado delas.</li><li>Escrito em Rust com SQLite, sob a licença MIT.</li></ul>
     </section>
@@ -69,7 +76,7 @@ claude mcp add farol -- farol mcp ~/notes</code></pre>
     </section>
   </main>
   <footer><p>Feito por <strong>Isis Alencastro</strong>. <a href="https://isisalencastro.site/pt/">Veja meus outros projetos</a></p></footer>
-  <script type="application/json" id="texts">{"right": "Nota certa", "misleading": "Enganosa", "deprecated": "descontinuada", "stale": "vencida", "draft": "rascunho sem revisão", "fooled": "A busca vetorial coloca uma nota enganosa acima da certa. O Farol coloca a certa em primeiro.", "both": "As duas acertam: a nota certa vem em primeiro.", "second": "O Farol não é perfeito: aqui a nota certa vem em segundo."}</script>
+  <script type="application/json" id="texts">{"right": "nota certa", "deprecated": "descontinuada", "stale": "vencida", "draft": "rascunho sem revisão", "pause": "Pausar animação", "play": "Ligar animação", "fooled": "Uma nota enganosa está acima da certa.", "first": "A nota certa vem em primeiro.", "second": "A nota certa vem em segundo, e nenhuma enganosa está acima dela.", "missed": "A nota certa não está entre as três primeiras."}</script>
   <script type="module" src="demo.js"></script>
 </body>
 </html>

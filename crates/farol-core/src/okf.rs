@@ -229,7 +229,8 @@ pub fn kind_from_path(path: &str) -> String {
     }
 }
 
-/// Records that `by` verified the note at `at` (one event per actor, latest wins).
+/// Records that `by` verified the note at `at` (one event per actor, latest wins). A person's review also ends the
+/// draft: `status: draft` becomes `stable`. A machine's does not, and `deprecated` stays as it is.
 pub fn verify(text: &str, path: &str, by: &str, at: &str) -> String {
     let base = ensure(text, path, by, &at[..10.min(at.len())]).unwrap_or_else(|| text.to_string());
     let o = parse(&base);
@@ -242,6 +243,11 @@ pub fn verify(text: &str, path: &str, by: &str, at: &str) -> String {
     match bs.iter_mut().find(|b| b.0 == "verified") {
         Some(b) => b.1 = block,
         None => bs.push(("verified".into(), block)),
+    }
+    if by.starts_with("human:") && o.status == "draft" {
+        if let Some(b) = bs.iter_mut().find(|b| b.0 == "status") {
+            b.1 = "status: stable".into();
+        }
     }
     assemble(&bs, body)
 }
@@ -314,6 +320,19 @@ mod tests {
         assert_eq!(parse(&v2).verified, vec![("human:ana".into(), "2026-12-05T10:00:00Z".into())]);
         assert_eq!(trust(&parse(&v2)), Trust::Human);
         assert!(v2.ends_with("---\nb"));
+    }
+
+    #[test]
+    fn only_a_person_ends_a_draft() {
+        let note = |status: &str| format!("---\ntype: X\nstatus: {status}\nmine: kept\ngenerated: {{by: \"agent/1\", at: 2026-12-03}}\n---\nb");
+        let after = |status: &str, by: &str| verify(&note(status), "X.md", by, "2026-12-04T10:00:00Z");
+        let approved = after("draft", "human:ana");
+        assert_eq!(parse(&approved).status, "stable");
+        assert!(approved.contains("\nmine: kept\n"));
+        assert_eq!(parse(&after("draft", "process:ci")).status, "draft");
+        assert_eq!(parse(&after("deprecated", "human:ana")).status, "deprecated");
+        let now = at("2026-12-04T12:00:00Z");
+        assert!(weight(&parse(&approved), now) > weight(&parse(&note("draft")), now));
     }
 
     #[test]

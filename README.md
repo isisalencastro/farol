@@ -49,7 +49,7 @@ vault/ (Markdown + OKF front matter, Obsidian-compatible)
 
 Trust weight: `stable` 1.0, `draft` 0.85, `deprecated` 0.5, stale ×0.6; reviewed by a `human:` actor after the last
 change ×1.15, never reviewed ×0.9. Agents can propose notes, but proposals always land as `status: draft` signed by
-the agent, without `verified`: only a person marks a note as reviewed.
+the agent, without `verified`: only a person marks a note as reviewed, and that review turns the draft into `stable`.
 
 ## Use
 
